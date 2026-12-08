@@ -18,6 +18,14 @@ the engine is checked against. Full statement: `docs/CLEAN_ROOM.md`.
 Needs Python 3.12 with numpy, pandas, geopandas, shapely, pyogrio, ezdxf, fastapi, uvicorn, anthropic and swmm-toolkit
 (`pip install -e ".[app]"`). The map loads MapLibre and the OpenStreetMap tiles from the internet.
 
+**The shared server keeps itself running (2026-12-08).** On the engineer's PC the scheduled task "W19 sewer server
+watchdog" runs `tools/server_watchdog.ps1` at logon and every 5 minutes; each minute it starts the app server (port 8765)
+or the Cloudflare tunnel `w19` if either is missing, and never stops anything (tested: both back within 76 s). Do not
+start a second server by hand. To restart after a code change, stop the python process listening on 8765: a fresh one
+starts within a minute, and the previous run's log moves to `%LOCALAPPDATA%\w19_server\logs`. To stop it for good:
+`Disable-ScheduledTask -TaskName "W19 sewer server watchdog"`, then stop the two processes. Its own log:
+`%LOCALAPPDATA%\w19_server\watchdog.log`.
+
 **The assistant** needs `ANTHROPIC_API_KEY` as a user environment variable (set it yourself; it is never written to a
 file). Without it the Assistant tab says so and everything else works. A design question with several tool calls costs about $0.30-0.45 on Opus 5.5 (2026-11-21: 5.4k output, 38k cache-write, 119k cache-read tokens); `claude-sonnet-5-5` costs about half. Model `claude-opus-5-5` (effort high), with a
 `claude-sonnet-5-5` option; billed per token.
