@@ -33,6 +33,21 @@ with zipfile.ZipFile(R12) as z:
             if not os.path.exists(dst) or os.path.getsize(dst) != i.file_size:
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 with z.open(i) as s, open(dst, "wb") as d: shutil.copyfileobj(s, d)
+# 2b (added 2026-12-20, engineer: "you did not put sewergems models") SewerGEMS models of the concept design, the issued
+#    report's Word file and the December decks from the server
+SRV = r"W:\2621 Design and Supervision for STP, Sewer & TE Networks System in Ibri_NAMA"
+with zipfile.ZipFile(R12) as z:
+    for i in z.infolist():
+        parts = i.filename.split("/")
+        if i.is_dir() or len(parts) < 3 or parts[1] != "SewerGEMS": continue
+        dst = J("03b SewerGEMS models", "/".join(parts[2:]))
+        if not os.path.exists(dst) or os.path.getsize(dst) != i.file_size:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with z.open(i) as s, open(dst, "wb") as d: shutil.copyfileobj(s, d)
+cp(os.path.join(SRV, r"04-DOCUMENTS\06-Design Reports\2. Concept\#First Issue - 03 12 2026\IBRI WW Concept Design Report.docx"),
+   J("02 Concept design report", "IBRI WW Concept Design Report.docx"))
+for f in ("2621_Ibri Concept Design Workshop.pptx", "2621_Ibri Concept Milestone_NWS_Rev00.pptx"):
+    cp(os.path.join(SRV, r"07-DRAWINGS\07-Presentations\Progress Meetings\DEC 2026", f), J("02 Concept design report", "Presentations", f))
 # 3 QGIS of the concept report, with plots and flows (opens from the folder, relative paths)
 cp(os.path.join(W18D, "QGIS_R13_2026-12-09 plots and flows"), J("03 QGIS concept report"))
 # 4 the study layers used in the technical note are merged into the concept project afterwards:
@@ -48,6 +63,6 @@ open(J("READ ME.txt"), "w", encoding="utf-8").write(
     "   in the technical note, with their layouts named 'Study - ...'\n"
     "04 Standards: PAM-GUD-203, WDM Section 03\n\n"
     "Keep each folder whole: the QGIS projects read the files beside them.\n"
-    "SewerGEMS models are not included (4.3 GB); they stay in the full concept design package.\n")
+    "03b SewerGEMS models: SC1-SC4 x 2051/2056/2061 as in the concept design report\n")
 tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
 print(OUT, f"{tot / 1e6:.0f} MB")
