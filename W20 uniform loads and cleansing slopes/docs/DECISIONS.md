@@ -1,0 +1,22 @@
+# W20 decisions register (live; read first after any compacted chat)
+
+W20 = copy of W18 (scripts, data, SC1-2056 reference). W18 stays the record of the issued concept design (R12 / First Issue 3 Dec 2026).
+
+| # | Date | Decision (engineer's words condensed) | Status |
+|---|---|---|---|
+| D1 | 2026-12-14 | Plot flow: client asks to spread each year's flow **equally over all plots**, ignoring existing meter use; same population and occupancy. Then reassign to manholes. | to do (A3) |
+| D2 | 2026-12-14 | Self-cleansing for **every pipe, all sizes** (DN200 and larger), at the **2031 peak** (2031 average x peak factor). | to do (B) |
+| D3 | 2026-12-14 | Slope rule: **first** the slope for 0.75 m/s at the 2031 peak; where that is not reasonable, the slope set by **tractive force** (client used 1.5 Pa, Mara's equation), with a **minimum-discharge floor** set by consultant judgement and reasoned. Old W18 floors are no longer valid. Min gradient (Table 11) floor; **4 % max** (standard drawings); **10 %** only where the ground itself is that steep. | to do (B) |
+| D4 | 2026-12-14 | Client's stepped slopes (head ~1.5 %, 1 %, 0.75 %, min; his Excel showed ~3.1 % on a head pipe) are a first impression; free to try head slopes up to 4 % and step down. The stepping must be justified by the tractive equation, not taken on its own. | to do (B) |
+| D5 | 2026-12-14 | One uniform slope per straight street run where the ground is uniform; change it where the street falls away. | carry W18 rule |
+| D6 | 2026-12-14 | Fix: pipes on falling ground laid deeper than needed at the upstream end -> lay at minimum cover both ends, **velocity <= 3.0 m/s** (G203 p27). | to do (B) |
+| D7 | 2026-12-14 | Fix (critical, visible on profiles): **manhole invert = its pipe inverts**; no manhole deeper than its lowest pipe. Check every manhole. | to do (B) |
+| D8 | 2026-12-14 | Order: SC1-2056 first with our own engine; SewerGEMS only after the slope decision; then the 11 other designs; deep-manhole fixes (W18 methods) after slopes. | agreed |
+| D9 | 2026-12-14 | Client's design-year method: design from the last year (e.g. 2071), check 2031 cleansing, step back 5 years if it fails. Start at 2056; run the step-back on SC1 as a check. | agreed |
+| D10 | 2026-12-14 | Names and decisions (STP locations etc.) from the issued report `W:\...\04-DOCUMENTS\06-Design Reports\2. Concept\#First Issue - 03 12 2026` (Mehrdad corrected STP numbers there). Read 2026-12-14 (text in `docs/issued_report_text.txt`): **SC1 = STP-1 (existing Ibri STP site); SC2 = STP-2; SC3 = STP-1 + STP-3; SC4 = STP-2 + STP-3.** W18 names map: STP 1 -> STP-1, STP 16 -> STP-2, STP 5 -> STP-3. Six sites assessed (STP-1..STP-6), three carried. **Recommended: SC2 at STP-2, 2056 horizon** (report line ~1272); network ~1,498 km, 155.4 km above 200 mm. Trials run on SC1-2056 as agreed (shared collection network); recommended SC2 follows in stage C. | done |
+| D11 | 2026-12-14 | Later: manhole spacing vs guideline by pipe size; move manholes along pipes if it deviates. | later (D) |
+| D12 | 2026-12-14 | Later: client wants 3 options each for network, STP scenarios and TE network; the combinations explode -> propose a bounded options set. | later (D) |
+| T | 2026-12-14 | Trials on SC1-2056 done: `docs/TRIALS_SC1-2056.md`. Proposed (awaiting engineer): velocity first, else 1.5 Pa at max(2031 peak, **1.5 L/s floor**), 0.05 % steps, min-cover on falling ground -> 77 stations before reduction (W18 rule 29), mean depth 4.76 m. Client steps cost +56 stations. | **awaiting decision** |
+| D15 | 2026-12-15 | **Engineer's position for the client:** tractive 1 Pa at a 1.5 L/s minimum flow, credited to Mara, Sleigh & Taylor (2000), the source G203 cites (p27) for the tractive formula; 1.5 L/s itself is NOT in G203. Slope 0.47 %, laid 0.50 % (about Table 11 DN200). **Purpose: a clear, minimal case showing the client that steeper slopes mean many more pumping stations over the full project.** SC1-2056 evidence: 1 Pa = 31 stations; 1.5 Pa = 77; client steps = 133; mean depth 3.6 / 4.8 / 5.4 m. Client material must be short and to the point. | position, to present |
+| D14 | 2026-12-14 | Later: treat manholes with **deep drops** (incoming invert well above the outgoing): backdrop above 0.6 m, vortex drop shaft above 2 m (G203 p30), or re-lay to remove the drop; list and fix after the slopes are settled. | later (D) |
+| D13 | 2026-12-14 | Usage is short: keep runs and reading lean. | standing |

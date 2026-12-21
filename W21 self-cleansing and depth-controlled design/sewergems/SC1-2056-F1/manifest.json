@@ -1,0 +1,13 @@
+{
+  "case": "SC1-2056",
+  "tractive_tension_pa": 1,
+  "minimum_flow_ls": 1.5,
+  "conduits": 19083,
+  "added_gravity_joins": 6,
+  "manhole_lift_stubs": 110,
+  "transfer_load_rows": 246,
+  "pump_to_pump_inflows_carried_in_downstream_transfer": [
+    "O10-P383"
+  ],
+  "source_model": "IBRI_W18_R4.stsw"
+}

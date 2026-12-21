@@ -1,0 +1,121 @@
+from pathlib import Path
+from win32com.client import Dispatch
+from zipfile import ZipFile,ZIP_DEFLATED
+from lxml import etree as E
+import pandas as pd
+from copy import deepcopy
+w=Path('working').resolve()
+src=Path('Route_details/Ibri_SC1_1Pa.pptx').resolve()
+out=src.with_name('Ibri_SC1_Timeline_Dots.pptx')
+sums=pd.read_csv(next(Path('../..').glob('W20*/results/loads/settlement_flows.csv'))).groupby('year').pop_used.sum()
+years=list(range(2071,2030,-5))
+q=[sums[y]*171*100/71396/86400 for y in years]
+rates=[v*min(5,1.5+1/v**.5) for v in q]
+app=Dispatch('PowerPoint.Application')
+d=app.Presentations.Open(str(src),True,False,False)
+teal='007A7E';nav='244B54';blue='1B5975';grey='516972'
+def color(t):return int.from_bytes(bytes.fromhex(t),'little')
+def box(n,x,y,width,h,col,typ=1):
+ o=s.Shapes.AddShape(typ,x,y,width,h);o.Name=n;o.Fill.Solid();o.Fill.ForeColor.RGB=color(col);o.Line.Visible=0
+ return o
+def text(n,t,x,y,width,h,size,c=nav,b=True,align=2):
+ o=s.Shapes.AddTextbox(1,x,y,width,h);o.Name=n
+ f=o.TextFrame;f.AutoSize=0;f.WordWrap=-1;f.MarginLeft=f.MarginRight=f.MarginTop=f.MarginBottom=0;f.VerticalAnchor=3
+ r=f.TextRange;r.Text=t;r.Font.Name='Calibri';r.Font.Size=size;r.Font.Color.RGB=color(c);r.Font.Bold=-int(b);r.ParagraphFormat.Alignment=align
+ if r.BoundHeight>h+1:print('wrap',n,r.BoundHeight)
+ return o
+def fx(o,delay,dur=.33,wipe=False,exit=False):
+ e=s.TimeLine.MainSequence.AddEffect(o,22 if wipe else 10,0,2)
+ if wipe:e.EffectParameters.Direction=1
+ if exit:e.Exit=-1
+ e.Timing.Duration=dur;e.Timing.TriggerDelayTime=delay
+def line(n,x,y,x2,y2,c,weight=2):
+ o=s.Shapes.AddLine(x,y,x2,y2);o.Name=n;o.Line.ForeColor.RGB=color(c);o.Line.Weight=weight;return o
+try:
+ s=d.Slides(21).Duplicate().Item(1);s.MoveTo(21)
+ for o in list(s.Shapes)[::-1]:
+  if 155<o.Top<1020:o.Delete()
+ s.Shapes('TextBox 3').TextFrame.TextRange.Text='PEAK FLOW FROM 100 PROPERTIES'
+ s.Name='2031 self-cleansing reference'
+ s.SlideShowTransition.AdvanceOnTime=0;s.SlideShowTransition.AdvanceOnClick=-1
+ amber='DF7B21';brown='B45A11';Y=515
+ def dot(name,x,y,r,c):return box(name,x-r,y-r,r*2,r*2,c,9)
+ def ring(name,x,y,r,c,width):
+  o=dot(name,x,y,r,c);o.Fill.Visible=0;o.Line.Visible=-1;o.Line.ForeColor.RGB=color(c);o.Line.Weight=width;return o
+ def animate(o,effect,delay,duration):
+  e=s.TimeLine.MainSequence.AddEffect(o,effect,0,2);e.Timing.Duration=duration;e.Timing.TriggerDelayTime=delay;return e
+ dot('Reference key',546,244,11,teal)
+ text('Reference label','2031 self-cleansing check',572,210,385,68,30,teal,True,1)
+ ring('Design key',1025,244,13,amber,4)
+ text('Horizon label','Design horizon',1055,210,331,68,30,brown,True,1)
+ xs=[1754-200*j for j in range(9)]
+ line('Time axis',154,Y,1754,Y,'B9CBCE',5)
+ for j,x in enumerate(xs):
+  dot('Year point '+str(years[j]),x,Y,15 if j<8 else 27,'CAD6D8' if j<8 else teal)
+  text('Year '+str(years[j]),str(years[j]),x-95,Y+58,190,75,42,grey if j<8 else teal)
+ ring('2031 fixed reference',154,Y,40,teal,5)
+ text('Reference flow','1.16 L/s',56,361,196,72,43,teal)
+ line('Reference pointer',154,441,154,464,teal,3)
+ for j,x in enumerate(xs[:-1]):
+  y=years[j];start=j*1.2;tag=str(y)
+  val=text('Peak '+tag,f'{rates[j]:.2f} L/s',x-97,361,194,72,41,brown)
+  node=dot('Active '+tag,x,Y,23,amber)
+  pointer=line('Pointer '+tag,x,441,x,464,amber,3)
+  halo=ring('Ring '+tag,x,Y,40,amber,5)
+  if j:
+   for o in [val,node,pointer,halo]:fx(o,start-.04,.1)
+  pulse=animate(halo,59,start+.1,.25);pulse.Behaviors(1).ScaleEffect.ByX=116;pulse.Behaviors(1).ScaleEffect.ByY=116;pulse.Timing.AutoReverse=-1
+  for o in [val,node,pointer]:fx(o,start+.77,.14,exit=True)
+  move=animate(halo,120,start+.81,.39);move.Behaviors(1).MotionEffect.Path='M 0 0 L -0.104821803 0 E'
+  move.Timing.Accelerate=.24;move.Timing.Decelerate=.24
+  fx(halo,start+1.18,.08 if j<7 else .36,exit=True)
+ bg=box('Takeaway background',60,767,1788,152,nav)
+ take=text('Takeaway','Regardless of the design horizon, the 2031 peak flow governs the self-cleansing assessment.',97,775,1714,136,36,'FFFFFF')
+ r=take.TextFrame.TextRange;sub='2031 peak flow';r.Characters(r.Text.index(sub)+1,len(sub)).Font.Color.RGB=color('FFDC8A')
+ fx(bg,9.92,.42);fx(take,10,.42)
+ text('Basis','Peltier peak flow for 100 properties, with wastewater distributed equally across 71,396 plots.',64,951,1775,46,24,grey,False,1)
+ for o in s.NotesPage.Shapes:
+  if o.HasTextFrame and 'Sources' in o.TextFrame.TextRange.Text:
+   o.TextFrame.TextRange.Text='The highlighted 2031 value stays fixed. The chart runs automatically from 2071 to 2031. The 2056 SC1 capacity case is one of these horizons.\r\rSources\rIbri technical note, Sections 1 and 3. SC1 settlement forecasts, settlement_flows.csv, total pop_used by year. Equal allocation at 171 L/person/day over 71,396 plots. For 100 properties, apply Peltier to the average flow in L/s before rounding. No minimum flow floor applies.'
+ d.SaveAs(str(w/'timeline_stage.pptx'),24)
+finally:d.Saved=True;d.Close()
+# Keep every prior slide and its relationships intact, insert the new slide by ID.
+def xml(a):return E.tostring(a,encoding='UTF-8',xml_declaration=True,standalone=True)
+with ZipFile(src) as old,ZipFile(w/'timeline_stage.pptx') as new,ZipFile(out,'w',ZIP_DEFLATED) as dst:
+ files={}
+ for part in ['slides/slide','notesSlides/notesSlide']:
+  a='ppt/'+part+'21.xml';b=a.replace('21.xml','23.xml')
+  files[b]=new.read(a)
+  a=a.replace('/'+part.split('/')[1]+'21.xml','/_rels/'+part.split('/')[1]+'21.xml.rels')
+  files[a.replace('21.xml','23.xml')]=new.read(a).replace(b'Slide21.xml',b'Slide23.xml').replace(b'slide21.xml',b'slide23.xml')
+ k='ppt/presentation.xml';root=E.fromstring(old.read(k));lst=root.find('{*}sldIdLst')
+ obj=deepcopy(lst[20]);obj.set('id','901');obj.set('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id','rIdTimeline');lst.insert(20,obj)
+ for a in root.xpath('//*[local-name()="sldId" and @id="538"]'):
+  if a.getparent()!=lst:
+   tmp=deepcopy(a);tmp.set('id','901');a.addprevious(tmp)
+ files[k]=xml(root)
+ k='ppt/_rels/presentation.xml.rels';root=E.fromstring(old.read(k));obj=deepcopy(next(x for x in root if x.get('Target')=='slides/slide21.xml'));obj.set('Id','rIdTimeline');obj.set('Target','slides/slide23.xml');root.append(obj);files[k]=xml(root)
+ k='[Content_Types].xml';root=E.fromstring(old.read(k))
+ for a in list(root):
+  if a.get('PartName','').endswith(('slide21.xml','notesSlide21.xml')):
+   obj=deepcopy(a);obj.set('PartName',a.get('PartName').replace('21.xml','23.xml'));root.append(obj)
+ files[k]=xml(root)
+ for item in old.infolist():
+  if item.filename not in files:dst.writestr(item,old.read(item))
+ for k,v in files.items():dst.writestr(k,v)
+with ZipFile(src) as old,ZipFile(out) as result:
+ assert all(old.read(k)==result.read(k) for k in old.namelist() if k.startswith('ppt/slides/'))
+ print(result.read('ppt/slides/_rels/slide23.xml.rels')[:700])
+d=app.Presentations.Open(str(out),True,False,False)
+try:
+ print(d.Slides.Count)
+ s=d.Slides(21);print(s.Shapes('TextBox 3').TextFrame.TextRange.Text)
+ seq=s.TimeLine.MainSequence
+ assert all(e.Timing.TriggerType==2 for e in seq)
+ print('effects',seq.Count)
+ for year in [2071,2056,2031]:
+  for o in s.Shapes:
+   if o.Name.startswith(('Ring ','Active ','Pointer ','Peak ')):o.Visible=-int(o.Name.endswith(str(year)))
+   if o.Name.startswith('Takeaway'):o.Visible=-int(year==2031)
+  s.Export(str(w/f'dots{year}.png'),'PNG',900,509)
+finally:d.Saved=True;d.Close()

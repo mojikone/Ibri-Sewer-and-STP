@@ -1,0 +1,5 @@
+Ibri sewer network, concept design SC1-SC4, QGIS. Open Ibri_sewer_concept_design.qgz (layers load from ./layers).
+One group per scenario and design year (2051, 2056, 2061), and the group 'Plots and flows' (average sewage per plot, m3/d,
+one year per layer; every year 2026-2100 is a field Q_yyyy, residents POP_yyyy; fields: Plots_flows_2026_2100_fields.md).
+Pipes: flow_design_ls = flow in the design year, flow_2031_ls / flow_2036_ls = flow at the 2031 / 2036 peak (L/s, peak with infiltration),
+with v2031_ms / v2036_ms / v2056_ms the velocities. Manholes: load_yyyy_m3d = average dry-weather sewage loaded at the manhole (m3/d).

@@ -1,0 +1,12 @@
+Ibri wastewater - meeting package, 20 December 2026
+
+01 Self-cleansing technical note (1 Pa): note, presentation, slope calculator, Mara (2001) pages
+02 Concept design report: report PDF; Excel (tables and charts, BOQ and network cost, treatment/TE/financial);
+   all report maps; drawings
+03 QGIS concept report: open the .qgz inside; all networks SC1-SC4, stations, plots with flows 2026-2100
+04 QGIS self-cleansing study: Ibri_Station_Comparisons.qgz (station maps), Ibri_SC1_design_maps.qgz,
+   Flow2031.qgz / Flow2031_Fills.qgz (2031 flows), Ibri_Routes.qgz (plot routes)
+05 Standards: PAM-GUD-203, WDM Section 03
+
+Keep each folder whole: the QGIS projects read the files beside them.
+SewerGEMS models are not included (4.3 GB); they stay in the full concept design package.

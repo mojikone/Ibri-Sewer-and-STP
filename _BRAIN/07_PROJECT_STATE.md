@@ -1,4 +1,6 @@
 # PROJECT-STATE — single-file orientation for any new session
+
+**2026-12-14: W20 (`W20 uniform loads and cleansing slopes/`) is the working folder for the client's new requirements (equal plot flow, cleansing for every size, tractive force). Decisions: `W20.../docs/DECISIONS.md`; trials: `docs/TRIALS_SC1-2056.md`. W18 and R12 stay the issued design and report until the engineer settles the slope rule.**
 **Companion page: `_BRAIN/00_CURRENT.md` lists which files are live and which are superseded. LIVE DOCUMENT (user-mandated): update with every substantive commit, alongside README.md — see CLAUDE.md rule 12. Last updated 2026-10-12. Read this FIRST, then 02_DESIGN_CRITERIA before writing any number.**
 
 ## READ THIS FIRST: W10, W11a, W11b AND W12 WERE REVERTED OUT OF THIS REPO

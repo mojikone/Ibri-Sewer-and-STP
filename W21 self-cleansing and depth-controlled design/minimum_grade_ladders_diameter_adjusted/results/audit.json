@@ -1,0 +1,13 @@
+{
+  "slope_alternatives": 14,
+  "year_checks": 0,
+  "unique_network_runs": 14,
+  "max_ordinary_depth_m": 11.9994977,
+  "max_fixed_depth_m": 12.8399578,
+  "pipe_inverts_match": true,
+  "fixed_locations_and_receivers_retained": true,
+  "gravity_inverts_flow_downhill": true,
+  "minimum_crown_cover_m": 1.3,
+  "design_velocity_over_3": 0,
+  "design_capacity_exceedances": 0
+}
