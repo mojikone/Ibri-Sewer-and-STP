@@ -23,17 +23,18 @@ def one(a):
         kind, scen = nm.split(" ", 1); t = [l.rstrip("\n").split("\t") for l in open(os.path.join(T, f"{c}{'-2031_analysis' if '2031' in scen else '_design'}_{kind.lower()}.tsv"), encoding="utf-8")]
         head = ["ID", "Label"] + [(lambda p: f"{p[0]} ({p[1]})" if p[2] and p[1] else p[0])(h.split("~")) for h in t[0][3::2]]; want = {r[0]: [r[0], r[1]] + r[3::2] for r in t[1:]}; got = 0
         for ri, row in enumerate(re.finditer(r"<row [^>]*?(?:/>|>(.*?)</row>)", rd(f"xl/worksheets/sheet{i}.xml"), re.S)):
-            cells = []
+            cells, raw = [], []
             for s, ty, v in re.findall(r'<c r="[A-Z]+\d+"(?: s="(\d+)")?(?: t="(\w+)")?>(?:<v>([^<]*)</v>)?</c>', row.group(1) or ""):
+                raw.append(None if ty == "s" else v)
                 if ty == "s": cells.append(ss[int(v)])
                 else: fc = xf[int(s)] if s else "General"; cells.append(shown(v, len(fc.split(".")[1]) if "." in fc else 0) if fc.startswith("#,##0") else v)
             if ri == 0:
                 if cells != head: bad += 1; ex.append((nm, "headers", cells, head))
                 continue
-            cells[0] = cells[0].replace(",", ""); w = want.get(cells[0]); got += 1; n += len(cells)
+            w = want.get(cells[0]); got += 1; n += len(cells)
             if w is None or len(w) != len(cells): bad += 1; ex.append((nm, cells[:3], "row")); continue
-            for h, g, x in zip(head, cells, w):
-                if g != x: bad += 1; len(ex) < 6 and ex.append((nm, cells[1], h, g, x))
+            for h, g, x, v in zip(head, cells, w, raw):      # the text shown, and the number behind it
+                if g != x or (v is not None and float(v) != float(x.replace(",", ""))): bad += 1; len(ex) < 6 and ex.append((nm, cells[1], h, g, x))
         if got != len(want): bad += 1; ex.append((nm, got, len(want), "rows"))
     return c, n, bad, ex[:6]
 

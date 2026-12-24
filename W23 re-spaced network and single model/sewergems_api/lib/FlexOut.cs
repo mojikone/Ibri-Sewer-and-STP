@@ -173,4 +173,18 @@ public class FlexOut
         string f = Path.Combine(dir, scenario.Replace(" ", "_"));
         log.WriteLine("  {0}: conduits {1}; manholes {2}; {3:0} s", scenario, x.Export(3, labels, pipes, Pipe, f + "_conduits.tsv"), x.Export(1, labels, holes, Hole, f + "_manholes.tsv"), (DateTime.Now - t).TotalSeconds);
     }
+
+    /// the display setting of the load typed in at a manhole (Sanitary Loads collection), and the text of its first loads in the active scenario
+    public string LoadInput(ICollection<int> ids, int howMany)
+    {
+        var f = Find("SanitaryLoads", 1); var o = new List<string>(); int n = 0;
+        foreach (int id in ids)
+        {
+            var clm = Raw(f, id) as ICollectionFieldListManager; if (clm == null) continue; var q = clm.Field("SanitaryPatternLoadType_SanitaryBaseFlow"); var nf = FormatOf(q);
+            if (n == 0) o.Add("setting '" + FormatName(q) + "', " + nf.DisplayUnit.Label + ", " + nf.DecimalDigits + " decimals");
+            foreach (DictionaryEntry e in q.GetValues()) { if (e.Value is double) o.Add(id + ": " + Text(q, e.Value)); }
+            if (++n >= howMany) break;
+        }
+        return string.Join("; ", o);
+    }
 }

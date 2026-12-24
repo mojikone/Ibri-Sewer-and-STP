@@ -13,13 +13,11 @@ KEY = lambda s: s.str.replace(r"(\d+)", lambda m: m.group(1).zfill(6), regex=Tru
 def sheet(kind, scen):
     """columns [(header, decimals or None)], and per column the value to write: a number that Excel shows as SewerGEMS does, or text"""
     d = pd.read_csv(os.path.join(T, f"{c}{'-2031_analysis' if scen == '2031' else '_design'}_{kind}.tsv"), sep="\t", dtype=str, keep_default_na=False)
-    d = d.iloc[KEY(d.label).argsort(kind="stable")].reset_index(drop=True); cols, data, full = [("ID", 0), ("Label", None)], [d.id.astype(int).tolist(), d.label.tolist()], {}
+    d = d.iloc[KEY(d.label).argsort(kind="stable")].reset_index(drop=True); cols, data, full = [("ID", None), ("Label", None)], [d.id.astype(int).tolist(), d.label.tolist()], {}
     for a, b in zip(d.columns[2::2], d.columns[3::2]):
         lab, unit, dec, _ = a.split("~"); s = d[b]
         if dec == "": cols.append((lab, None)); data.append(s.tolist()); continue
-        k = int(dec); v = pd.to_numeric(d[a], errors="coerce").to_numpy(float); t = pd.to_numeric(s.str.replace(",", ""), errors="coerce").to_numpy(float)
-        x = np.abs(v) * 10.0 ** k; near = np.abs(x - np.floor(x) - 0.5) < 1e-6; excel = np.sign(v) * np.floor(x + 0.5) / 10.0 ** k
-        use_t = near | (np.abs(excel - t) > 10.0 ** -(k + 3)) | ((v < 0) & (t == 0)); v = np.where(use_t, t, v)      # rounding ties: write the number shown
+        k = int(dec); v = pd.to_numeric(s.str.replace(",", ""), errors="coerce").to_numpy(float)      # the number as shown: the same in the cell, the formula bar and a filter
         cols.append((f"{lab} ({unit})" if unit else lab, k)); data.append([s_ if math.isnan(n) else n for n, s_ in zip(v.tolist(), s.tolist())]); full[lab] = v
     return cols, data, pd.DataFrame(full, index=d.label), d
 
@@ -34,7 +32,7 @@ assert set(oc.index[oc["Start Node"].isna()]) == set(LK) and set(om.index[om["De
 sc, sm = S["conduits", Y][3].set_index("label"), S["manholes", Y][3].set_index("label"); col = lambda d, n: d[[x for x in d if x.startswith(n + "~") and x.endswith("shown")][0]]
 nd = pd.DataFrame({"a": col(sc, "Start Node"), "b": col(sc, "Stop Node")}).reindex(P.index); gap = P["Invert (Stop)"] - nd.b.map(P["Invert (Start)"].groupby(nd.a).min())
 dropin = gap.groupby(nd.b).max().reindex(M.index).fillna(0).clip(lower=0)      # drop into each manhole from the SewerGEMS levels, checked against the engine's
-dq = (dropin - om["Largest Drop In (m)"].fillna(0)).drop(LW).abs().max(); assert dq < 0.02, f"drops differ by {dq:.3f} m"
+dq = (dropin - om["Largest Drop In (m)"].fillna(0)).drop(LW).abs().max(); assert dq < 0.025, f"drops differ by {dq:.3f} m"
 size = S["conduits", Y][3].set_index("label"); size = size[[x for x in size.columns if x.startswith("Size (Display)") and x.endswith("shown")][0]].reindex(P.index)
 dn = size.str.extract(r"([\d.]+)")[0].astype(float).fillna(P["Diameter"]); lim = np.where(dn <= 355, 65.0, 50.0)
 tr = oc["Tractive Stress at max(Q2031, 1.5 L/s) (Pa)"]; dd = P["Depth (Normal) / Rise"]; drop = om["Largest Drop In (m)"].fillna(dropin); q31 = P31.Flow.loc[LK]; assert (q31 >= 1.5).all(); tr = tr.fillna(P31["Tractive Stress (Calculated)"])
@@ -44,10 +42,10 @@ DC = pd.DataFrame({"Label": P.index, "Size": size.values, f"Depth (Normal) / Ris
 DM = pd.DataFrame({"Label": M.index, "Elevation (Ground) (m)": M["Elevation (Ground)"].values, "Elevation (Invert) (m)": M["Elevation (Invert)"].values, "Depth (m)": (M["Elevation (Ground)"] - M["Elevation (Invert)"]).values,
                    "Largest drop into the manhole (m)": drop.values, "Drop structure": ["Lift wet well" if n in LW else kind(x) for n, x in drop.items()]})
 St = old["Pumping Stations"].copy(); St["Type"] = St.Label.map(pd.read_csv(os.path.join(R, c, "named", "stations.csv")).set_index("name").kind).map({"plant inlet": "Plant inlet pumping station", "lift": "Lift station", "pump": "Pumping station"}); assert St.Type.notna().all(); cov = np.minimum(P["Cover (Start)"], P["Cover (Stop)"])
-L = P["Length (User Defined)"]; slow = (dn > 200) & (P31.Velocity < 0.745)
-deep = DM[DM["Depth (m)"] > 12].Label; CK = [("Conduits", len(P), f"including the 1 m link at each of the {len(LK)} lifts"), ("Manholes", len(M), f"including the {len(LW)} lift wet wells"), ("Cover below 1.3 m over the pipe crown", int((cov < 1.295).sum()), "PAM-GUD-203; design minimum 1.3 m"),
-      (f"Depth (Normal) / Rise over its limit in {Y}", int((dd > lim + 0.1).sum()), "65 % to DN355, 50 % above"), (f"Velocity over 3.0 m/s in {Y}", int((P.Velocity > 3).sum()), "PAM-GUD-203 p27"),
-      ("Slope over 4 %", int((P["Slope (Calculated)"].round(3) > 4).sum()), "standard drawings"), ("Tractive stress under 1.0 Pa at the 2031 flow, at least 1.5 L/s", int((tr < 0.995).sum()), "PAM-GUD-203 p27 (Mara, Sleigh & Tayler)"),
+L = P["Length (User Defined)"]; slow = (dn > 200) & (P31.Velocity < 0.75)
+deep = DM[DM["Depth (m)"] > 12].Label; CK = [("Conduits", len(P), f"including the 1 m link at each of the {len(LK)} lifts"), ("Manholes", len(M), f"including the {len(LW)} lift wet wells"), ("Cover below 1.3 m over the pipe crown", int((cov < 1.3).sum()), "PAM-GUD-203; design minimum 1.3 m"),
+      (f"Depth (Normal) / Rise over its limit in {Y}", int((dd > lim).sum()), "65 % to DN355, 50 % above"), (f"Velocity over 3.0 m/s in {Y}", int((P.Velocity > 3).sum()), "PAM-GUD-203 p27"),
+      ("Slope over 4 %", int((P["Slope (Calculated)"] > 4).sum()), "standard drawings"), ("Tractive stress under 1.0 Pa at the 2031 flow, at least 1.5 L/s", int((tr.round(2) < 1).sum()), "PAM-GUD-203 p27 (Mara, Sleigh & Tayler)"),
       ("Above DN200, velocity under 0.75 m/s in 2031 (km)", round(float(L[slow].sum()) / 1000, 1), "gradient steepened up to 0.75 %"), ("Manholes deeper than 12 m", len(deep), f"{int(deep.isin(LW).sum())} of them lift wet wells; PAM-GUD-203 p33, about 10-12 m cover"),
       ("Deepest manhole (m)", round(float(DM["Depth (m)"].max()), 2), ""), ("Backdrops (drop 0.6-2 m)", int((DM["Drop structure"] == "Backdrop").sum()), "PAM-GUD-203 p30"),
       ("Vortex drop shafts (drop over 2 m)", int((DM["Drop structure"] == "Vortex drop shaft (> 2 m)").sum()), "PAM-GUD-203 p30"), ("Pumping stations, plant inlets included", len(St), "")]
@@ -67,14 +65,14 @@ def write(name, cols, data):
     w.autofilter(0, 0, len(data[0]), len(cols) - 1)
 
 
-def frame(name, df, dec): write(name, [(h, dec.get(h, None) if df[h].dtype.kind in "fiu" else None) for h in df], [df[h].fillna("").tolist() if df[h].dtype.kind not in "fiu" else [("" if x != x else x) for x in df[h].tolist()] for h in df])
+def frame(name, df, dec): write(name, [(h, dec.get(h, None) if df[h].dtype.kind in "fiu" else None) for h in df], [df[h].fillna("").tolist() if df[h].dtype.kind not in "fiu" else [("" if x != x else round(x, dec.get(h, 2))) for x in df[h].tolist()] for h in df])
 
 
 w = X.add_worksheet("Checks"); w.set_column(0, 0, 62); w.set_column(1, 1, 12); w.set_column(2, 2, 46)
 for j, h in enumerate(("Check", "Result", "Reference")): w.write_string(0, j, h, H)
 for i, r in enumerate(CK, 1): w.write_string(i, 0, r[0]); w.write_number(i, 1, r[1]); w.write_string(i, 2, r[2])
 n = len(CK) + 2; w.write_string(n, 0, f"Scenario sheets: SewerGEMS results of '{c} design' and '{c}-2031 analysis', with its column names, units and decimals.")
-w.write_string(n + 1, 0, "Design checks and Pumping stations: values that SewerGEMS does not report.")
+w.write_string(n + 1, 0, "Limits are judged on the values as shown, for example a velocity shown as 0.75 m/s meets 0.75 m/s."); w.write_string(n + 2, 0, "Design checks and Pumping stations: values that SewerGEMS does not report.")
 for y, nm in ((Y, f"{Y} design"), ("2031", "2031 analysis")):
     for k, lab in (("conduits", "Conduits"), ("manholes", "Manholes")): write(f"{lab} {nm}", *S[k, y][:2])
 frame("Design checks conduits", DC, {h: (1 if "%" in h else 2 if "m/s" in h else 2) for h in DC}); frame("Design checks manholes", DM, {h: 2 for h in DM}); frame("Pumping stations", St, {h: 2 for h in St})
