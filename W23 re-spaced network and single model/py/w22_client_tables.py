@@ -29,13 +29,17 @@ def normal(Q, D, S):
     y = (lo + hi) / 2; A, R_ = section(D, y); return y / D, Q / A, 1000 * G * R_ * S
 
 
-P = pd.read_csv(os.path.join(R, c, "split", f"pipes_{c}.csv")); P = P[P.kind == "pipe"].copy()
+P = pd.read_csv(os.path.join(R, c, "split", f"pipes_{c}.csv")); P = P[P.kind.isin(["pipe", "join"])].copy()   # W23: the five join sewers are pipes too
 P["length_m"] = P.label.map(pd.read_csv(os.path.join(R, "inputs_w22", "conduits_network.csv")).set_index("label").length_m).fillna(P.length_m)   # unrounded
 K = pd.read_csv(os.path.join(R, c, "named", "links.csv")).set_index("old")
 N = pd.read_csv(os.path.join(R, c, "named", "nodes.csv")).set_index("id")
 S = pd.read_csv(os.path.join(R, c, "named", "stations.csv"))
 qd = pd.read_csv(os.path.join(R, c, "exports", f"conduits_{c}a.csv")).set_index("label").flow_m3d / 86.4      # L/s
 q31 = pd.read_csv(os.path.join(R, c, "exports", f"conduits_{c}-at-2031.csv")).set_index("label").flow_m3d / 86.4
+tj = pd.read_csv(os.path.join(R, c, "exports", f"transfers_{c}.csv"))                                          # W23: flow of the join sewers
+tj = tj.assign(label=tj.source + "->" + tj.receiver_label, q=tj.flow_m3d / 86.4)
+qd = pd.concat([qd, tj[tj.year == int(YEAR)].set_index("label").q]); q31 = pd.concat([q31, tj[tj.year == 2031].set_index("label").q])
+assert set(P.label) <= set(qd.index) & set(q31.index), sorted(set(P.label) - set(qd.index))[:5]
 rows = []
 for r in P.itertuples():
     D = r.d_mm / 1000; s = (r.up_inv - r.dn_inv) / r.length_m; Qd, Q3 = qd.get(r.label, 0.0), q31.get(r.label, 0.0)

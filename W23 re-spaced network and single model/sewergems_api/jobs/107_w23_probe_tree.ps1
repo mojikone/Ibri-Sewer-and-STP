@@ -5,7 +5,7 @@
 $out = '\\VBOXSVR\VBOX\bridge\out\w23'; $dst = 'C:\IbriWork\W23\probe.stsw'; New-Item -ItemType Directory -Force 'C:\IbriWork\W23' | Out-Null
 Get-ChildItem 'C:\IbriWork\W23' -Filter 'probe*' -ErrorAction SilentlyContinue | Remove-Item -Force
 $log = New-Object IO.StringWriter; $csv = '\\VBOXSVR\VBOX\bridge\in\w23\added_flows.csv'; $scen = [string[]]('SC1', 'SC2', 'SC3', 'SC4')
-$log.WriteLine("free on C: {0:n0} GB; R4 files {1:n0} MB; cores {2}" -f ((Get-PSDrive C).Free / 1GB), ((Get-ChildItem 'C:\IbriWork\W18' -Filter 'IBRI_W18_R4.stsw*' | Measure-Object Length -Sum).Sum / 1MB), $env:NUMBER_OF_PROCESSORS)
+$log.WriteLine(("free on C: {0:n0} GB; R4 files {1:n0} MB; cores {2}" -f ((Get-PSDrive C).Free / 1GB), ((Get-ChildItem 'C:\IbriWork\W18' -Filter 'IBRI_W18_R4.stsw*' | Measure-Object Length -Sum).Sum / 1MB), $env:NUMBER_OF_PROCESSORS))
 function T($t0) { '{0:n0} s' -f ((Get-Date) - $t0).TotalSeconds }
 [void][OpenFlows.StormSewer.OpenFlowsStormSewer]::StartSession([OpenFlows.StormSewer.StormSewerProductLicenseType]::SewerGEMS)
 try {

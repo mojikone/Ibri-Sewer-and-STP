@@ -360,7 +360,10 @@ best = dict(active=active0, cuts=cuts0, inv=inv0, li=li0, joins=[])
 joins_log = []
 changed = not DESIGN
 if JFIX and not DESIGN:                              # W23 (engineer: "all as gravity joins"): the same joins in all 12 cases
+    _js = pd.read_csv(os.path.join(src, f"joins_{tag}.csv")).set_index("source")   # size and least gradient: final_design.py
     for t in (t for t in transfers if t["source"] in JFIX):
+        z = _js.loc[t["source"]]; q3 = z.flow31_m3d / 86400.0; sc = slope_for(q3, z.D, 1.003 * V_SC)   # the rules of every pipe
+        t.update(nom=float(z.nom), D=z.D, S=max(z.s_table11, sc if sc <= T else 0.0, 5.5e-3 * max(q3 * 1000, 1.5) ** -0.461, slope_tau(max(q3, 0.0015), z.D)))
         links[("join", t["source"])] = dict(up=t["terminal"], dn=t["receiver"], L=t["length"], D=t["D"], S=t["S"], S0=t["S"], nom=t["nom"],
                                             sub=t["source"], kind="join", label=f"{t['source']}->{t['receiver_label']}")
     js = [t for t in transfers if t["source"] in JFIX]; assert {t["source"] for t in js} == set(JFIX)

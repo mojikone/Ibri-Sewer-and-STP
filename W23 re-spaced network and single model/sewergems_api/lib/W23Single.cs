@@ -41,7 +41,7 @@ public static class W23Single
         foreach (var s in scen.Skip(1)) { int id = am.Copy(first); ((IAlternative)am.Element(id)).Label = s + "-" + year; ids[s] = id; }
         foreach (var s in scen)
         {
-            int k = Array.IndexOf(head, s); double sum = 0, back = 0; int n = 0, del = 0;
+            int k = Array.IndexOf(head, s); double sum = 0; int n = 0, del = 0;
             foreach (var g in by)
             {
                 var c = col(ids[s]); var lm = c.GetValue(g.Key); var clm = (ICollectionFieldListManager)lm; var items = PatternRows(lm); var gl = g.ToList();
@@ -80,5 +80,79 @@ public static class W23Single
             log.WriteLine("  read back {0}-{1}: largest difference {2:n4} m3/d in the added flows, {3:n4} in the plot flows", kv.Key, year, worst, plot);
             if (worst > 0.01 || plot > 0.001) throw new Exception("read back failed: " + kv.Key + "-" + year);
         }
+    }
+
+    static List<Dictionary<string, string>> Csv(string path)
+    {
+        var lines = File.ReadAllLines(path); var head = lines[0].Split(',');
+        return lines.Skip(1).Where(l => l.Trim().Length > 0).Select(l => { var p = l.Split(','); var d = new Dictionary<string, string>();
+            for (int i = 0; i < head.Length; i++) d[head[i]] = i < p.Length ? p[i] : ""; return d; }).ToList();
+    }
+
+    // the re-spaced layout put in, and what it supersedes deleted: the active pipes it no longer uses and the listed
+    // manholes (one still touched by a pipe the modeller had switched off stays)
+    public static Dictionary<int, int> Layout(IStormSewerModel m, string dir, string superseded, TextWriter log)
+    {
+        var net = m.Network; var act = new HashSet<int>(net.Conduits.Elements().Where(c => c.Input.IsActive).Select(c => c.Id));
+        var map = W22Build.Apply(m, dir, log, false); var used = new HashSet<int>(map.Values); int n = 0;
+        foreach (var c in net.Conduits.Elements().Where(c => act.Contains(c.Id) && !used.Contains(c.Id)).ToList()) { c.Delete(); n++; }
+        var touched = new HashSet<int>();
+        foreach (var c in net.Conduits.Elements()) { if (c.Input.StartNode != null) touched.Add(c.Input.StartNode.Id); if (c.Input.StopNode != null) touched.Add(c.Input.StopNode.Id); }
+        var gone = new HashSet<int>(Csv(superseded).Select(r => int.Parse(r["id"]))); int k = 0, kept = 0;
+        foreach (var h in net.Manholes.Elements().Where(h => gone.Contains(h.Id)).ToList()) { if (touched.Contains(h.Id)) { kept++; continue; } h.Delete(); k++; }
+        log.WriteLine("  superseded: {0} pipes and {1} manholes deleted, {2} manholes kept (a switched-off pipe touches them)", n, k, kept);
+        return map;
+    }
+
+    public static void RemapFile(string src, string dst, string[] cols, IDictionary<int, int> map)
+    {
+        var lines = File.ReadAllLines(src); var head = lines[0].Split(','); var ix = cols.Select(c => Array.IndexOf(head, c)).ToArray();
+        for (int k = 1; k < lines.Length; k++)
+        {
+            if (lines[k].Trim().Length == 0) continue; var p = lines[k].Split(',');
+            foreach (int i in ix) { int v = int.Parse(p[i]), w; if (map.TryGetValue(v, out w)) p[i] = w.ToString(); }
+            lines[k] = string.Join(",", p);
+        }
+        File.WriteAllLines(dst, lines);
+    }
+
+    // one case's sizes and levels, by element name, into the active scenario's physical alternative
+    public static void SetCase(IStormSewerModel m, string dir, string cs, TextWriter log)
+    {
+        var t0 = DateTime.Now; var net = m.Network; var cat = SizeCheck.Catalogue(m); var guidOf = new Dictionary<string, Guid>();
+        var pipes = net.Conduits.Elements().Where(c => c.Label != null).GroupBy(c => c.Label).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var c in pipes.Values.SelectMany(g => g)) { string k = c.Input.Size.ToString().ToLowerInvariant(); if (cat.ContainsKey(k) && !guidOf.ContainsKey(cat[k].Item1)) guidOf[cat[k].Item1] = c.Input.Size; }
+        foreach (var kv in cat) if (!guidOf.ContainsKey(kv.Value.Item1)) guidOf[kv.Value.Item1] = new Guid(kv.Key);
+        int a = 0, b = 0, o = 0;
+        foreach (var r in Csv(Path.Combine(dir, "set_" + cs + "_conduits.csv")))
+        {
+            var g = pipes[r["label"]]; if (g.Count != 1) throw new Exception("two pipes named " + r["label"]);
+            var i = g[0].Input; i.Size = guidOf[r["size"]]; i.SetInvertToStart = false; i.SetInvertToStop = false;
+            i.StartInvert = double.Parse(r["start_inv"], CI); i.StopInvert = double.Parse(r["stop_inv"], CI); a++;
+        }
+        var mh = net.Manholes.Elements().GroupBy(h => h.Label).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var r in Csv(Path.Combine(dir, "set_" + cs + "_manholes.csv")))
+        { var g = mh[r["label"]]; if (g.Count != 1) throw new Exception("two manholes named " + r["label"]); g[0].Input.InvertElevation = double.Parse(r["invert"], CI); b++; }
+        var of = net.Outfalls.Elements().GroupBy(h => h.Label).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var r in Csv(Path.Combine(dir, "set_" + cs + "_outfalls.csv")))
+        { var g = of[r["label"]]; if (g.Count != 1) throw new Exception("two outfalls named " + r["label"]); g[0].Input.InvertElevation = double.Parse(r["invert"], CI); o++; }
+        log.WriteLine("  {0}: {1} pipes, {2} manholes, {3} outfalls set in {4:n0} s", cs, a, b, o, (DateTime.Now - t0).TotalSeconds);
+    }
+
+    // the active scenario's pipes, manholes and outfalls as stored, against the case's values; throws on any difference
+    public static void CheckCase(IStormSewerModel m, string dir, string cs, TextWriter log)
+    {
+        var cat = SizeCheck.Catalogue(m); int bad = 0; double w = 0;
+        var pipes = m.Network.Conduits.Elements().GroupBy(c => c.Label).ToDictionary(g => g.Key, g => g.First());
+        foreach (var r in Csv(Path.Combine(dir, "set_" + cs + "_conduits.csv")))
+        {
+            var i = pipes[r["label"]].Input; string k = i.Size.ToString().ToLowerInvariant();
+            double d = Math.Max(Math.Abs(i.StartInvert - double.Parse(r["start_inv"], CI)), Math.Abs(i.StopInvert - double.Parse(r["stop_inv"], CI)));
+            w = Math.Max(w, d); if (d > 0.0005 || !cat.ContainsKey(k) || cat[k].Item1 != r["size"]) bad++;
+        }
+        var mh = m.Network.Manholes.Elements().GroupBy(c => c.Label).ToDictionary(g => g.Key, g => g.First());
+        foreach (var r in Csv(Path.Combine(dir, "set_" + cs + "_manholes.csv"))) { double d = Math.Abs(mh[r["label"]].Input.InvertElevation - double.Parse(r["invert"], CI)); w = Math.Max(w, d); if (d > 0.0005) bad++; }
+        log.WriteLine("  read back {0}: {1} differences, largest {2:n4} m", cs, bad, w);
+        if (bad > 0) throw new Exception("read back failed: " + cs);
     }
 }

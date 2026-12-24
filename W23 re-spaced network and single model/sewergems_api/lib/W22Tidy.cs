@@ -41,7 +41,8 @@ public static class W22Tidy
 
     // keep the listed scenarios and their ancestors; delete every other scenario (leaves first), then every alternative and
     // calculation option no remaining scenario uses (leaves first). A base alternative is deleted only when another base one remains.
-    public static void Tidy(IStormSewerModel m, IList<int> keep, TextWriter log)
+    public static void Tidy(IStormSewerModel m, IList<int> keep, TextWriter log) { Tidy(m, keep, new List<int>(), log); }
+    public static void Tidy(IStormSewerModel m, IList<int> keep, IList<int> keepCalc, TextWriter log)   // W23: calculation options kept though unused
     {
         var dds = m.DomainDataSet; var sm = dds.ScenarioManager;
         var keepAll = new HashSet<int>();
@@ -73,6 +74,6 @@ public static class W22Tidy
         var com = sm.CalculationOptionsManager("DelawareProductEngine");
         var used = new HashSet<int>(sm.Elements().Cast<IScenario>().Select(s => s.CalculationOptionsID("DelawareProductEngine")));
         foreach (var e in com.Elements().Cast<IModelingElement>().ToList())
-            if (!used.Contains(e.Id)) { try { com.Delete(e.Id); log.WriteLine("  deleted calc options {0} '{1}'", e.Id, e.Label); } catch (Exception ex) { log.WriteLine("  calc {0}: {1}", e.Id, ex.Message); } }
+            if (!used.Contains(e.Id) && !keepCalc.Contains(e.Id)) { try { com.Delete(e.Id); log.WriteLine("  deleted calc options {0} '{1}'", e.Id, e.Label); } catch (Exception ex) { log.WriteLine("  calc {0}: {1}", e.Id, ex.Message); } }
     }
 }

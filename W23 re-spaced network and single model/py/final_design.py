@@ -152,6 +152,19 @@ pd.DataFrame(rows_out, columns=["year", "source", "receiver_id", "receiver_label
     os.path.join(EXP, f"transfers_{TAG}.csv"), index=False)
 pd.DataFrame([(int(y), p, r, q) for y in LIFT_TR for p, r, q in LIFT_TR[y]], columns=["year", "cut_pipe", "receiver_id", "flow_m3d"]).to_csv(
     os.path.join(EXP, f"lift_transfers_{TAG}.csv"), index=False)   # for the SewerGEMS model
+# W23: the five join sewers sized on the flow they carry (both arriving pipes together), by the rule of every other pipe,
+# never smaller than the largest pipe arriving (they used to copy one arriving pipe: O3 -> O2 DN355 for 200 L/s in SC3/SC4)
+_t = pd.DataFrame(rows_out, columns=["year", "source", "rid", "rl", "q"]).drop_duplicates(["year", "source"]).set_index(["year", "source"]).q
+_J = []
+for x in (x for x in X if x[0] == "join"):
+    q_ = _t[(int(YEAR), x[1])] / 86400.0; arr = int(nom[d.DN.values == x[2]].max()); n_ = arr
+    for _ in range(20):
+        w = max(arr, next((s for s, D in CAT.items() if qcap(D, SLOPE[n_], LIM(s)) >= q_), CAT.index[-1]))
+        if w == n_: break
+        n_ = w
+    dn_ = nom[d.UP.values == x[3]]; assert len(dn_) == 1 and int(dn_.iloc[0]) >= n_, f"{x[1]}: join DN{n_} into a smaller pipe DN{dn_.tolist()}"
+    _J.append((x[1], int(n_), CAT[n_], SLOPE[n_], q_ * 86400, _t[(2031, x[1])]))
+pd.DataFrame(_J, columns=["source", "nom", "D", "s_table11", "flow_m3d", "flow31_m3d"]).to_csv(os.path.join(EXP, f"joins_{TAG}.csv"), index=False)
 S = dict(tag=TAG, scenario=SCENARIOS[NAME]["text"], passes=passes, pipes=len(d), over_largest_size=int(over.sum()),
          sizes={int(k): int(v) for k, v in nom.value_counts().sort_index().items()},
          km_above_dn200=round(float(d.length_m[nom.values > 200].sum()) / 1000, 2),
