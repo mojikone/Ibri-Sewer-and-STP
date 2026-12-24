@@ -1,9 +1,9 @@
 """W23: the 24 SewerGEMS runs of the single model against the engine, pipe by pipe, by name: flow at the design year and
-at 2031, depth of flow against the limit, velocity, sizes and inverts as run. Reads D:\\VBOX\\bridge\\out\\w23\\runs, writes
+at 2031, depth of flow against the limit, velocity, sizes and inverts as run. Reads D:\\VBOX\\bridge\\out\\w23\\runs_r1, writes
 results/final_0.75pc_SC1-SC4/COMPARE_24_RUNS.md. Exit 1 if a run is missing, a pipe is missing or a flow is over 0.5 % off."""
 import os, sys
 import numpy as np, pandas as pd
-HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(os.path.dirname(HERE), "results", "final_0.75pc_SC1-SC4"); SG = r"D:\VBOX\bridge\out\w23\runs"
+HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(os.path.dirname(HERE), "results", "final_0.75pc_SC1-SC4"); SG = os.environ.get("W23_RUNS", r"D:\VBOX\bridge\out\w23\runs_r1")
 rows, bad = [], 0
 for s in (1, 2, 3, 4):
     for y in (2051, 2056, 2061):
