@@ -94,3 +94,13 @@ W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/named/*.csv
 W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/chain.log
 W22 SewerGEMS model corrections/results/lift_position_test/*.csv
 W22 SewerGEMS model corrections/results/loads/w22_plot_manhole_check.csv
+
+# W23: engine outputs, rebuildable with py/ (layout_fix, w22_run_case, final_naming, final_sg_inputs)
+/W23 re-spaced network and single model/results/final_0.75pc_SC1-SC4/SC*/
+/W23 re-spaced network and single model/results/final_0.75pc_SC1-SC4/inputs_w22/
+/W23 re-spaced network and single model/results/final_0.75pc_SC1-SC4/inputs_w22_R3_reference/
+/W23 re-spaced network and single model/results/final_0.75pc_SC1-SC4/inputs/
+/W23 re-spaced network and single model/results/loads/
+/W23 re-spaced network and single model/results/rising_mains.gpkg
+/W23 re-spaced network and single model/data/
+**/__pycache__/
