@@ -459,7 +459,7 @@ for k in active:
                      s_laid_pc=round(s0 * 100, 3), s_new_pc=round(s1 * 100, 3), steepened=int(st),
                      s_min_pc=round(l["S"] * 100, 3), follows_ground=int(s1 > l["S"] + 1e-7),
                      tau_pa=round(tau(max(r.Q31 if l["kind"] == "pipe" else t["flow31_m3d"] / 86400.0, 0.0015), l["D"], s1), 2),
-                     up_inv=round(u, 3), dn_inv=round(d, 3), up_id=l["up"], dn_id=l["dn"], d_mm=round(l["D"] * 1000, 1),
+                     up_inv=round(u, 5), dn_inv=round(d, 5), up_id=l["up"], dn_id=l["dn"], d_mm=round(l["D"] * 1000, 1),
                      s_band=band(s1) if st else "", run=run, v2031_ms=round(v31, 3), v2056_ms=round(v56, 3),
                      under075=int(v31 < V_SC), over3=int(v56 > V_MAX), depth_up_m=round(du, 2), depth_dn_m=round(dd, 2),
                      depth_max_m=round(max(du, dd), 2), deep12=int(max(du, dd) > DMAX), map_class=cls, _k=k))
