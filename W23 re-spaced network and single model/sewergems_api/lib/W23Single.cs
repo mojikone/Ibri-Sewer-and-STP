@@ -99,8 +99,8 @@ public static class W23Single
         var touched = new HashSet<int>();
         foreach (var c in net.Conduits.Elements()) { if (c.Input.StartNode != null) touched.Add(c.Input.StartNode.Id); if (c.Input.StopNode != null) touched.Add(c.Input.StopNode.Id); }
         var gone = new HashSet<int>(Csv(superseded).Select(r => int.Parse(r["id"]))); int k = 0, kept = 0;
-        foreach (var h in net.Manholes.Elements().Where(h => gone.Contains(h.Id)).ToList()) { if (touched.Contains(h.Id)) { kept++; continue; } h.Delete(); k++; }
-        log.WriteLine("  superseded: {0} pipes and {1} manholes deleted, {2} manholes kept (a switched-off pipe touches them)", n, k, kept);
+        foreach (var h in net.Manholes.Elements().Where(h => gone.Contains(h.Id)).ToList()) { if (touched.Contains(h.Id)) { h.Input.IsActive = false; kept++; continue; } h.Delete(); k++; }
+        log.WriteLine("  superseded: {0} pipes and {1} manholes deleted, {2} manholes switched off (only a switched-off pipe touches them)", n, k, kept);
         return map;
     }
 
@@ -154,5 +154,14 @@ public static class W23Single
         foreach (var r in Csv(Path.Combine(dir, "set_" + cs + "_manholes.csv"))) { double d = Math.Abs(mh[r["label"]].Input.InvertElevation - double.Parse(r["invert"], CI)); w = Math.Max(w, d); if (d > 0.0005) bad++; }
         log.WriteLine("  read back {0}: {1} differences, largest {2:n4} m", cs, bad, w);
         if (bad > 0) throw new Exception("read back failed: " + cs);
+    }
+
+    // an active manhole no active pipe touches stops the engine (SWCConnectedNetworkElementsWithoutOutfall): switched off
+    public static int SwitchOffLoose(IStormSewerModel m, TextWriter log)
+    {
+        var on = new HashSet<int>(); int n = 0;
+        foreach (var c in m.Network.Conduits.Elements().Where(c => c.Input.IsActive)) { on.Add(c.Input.StartNode.Id); on.Add(c.Input.StopNode.Id); }
+        foreach (var h in m.Network.Manholes.Elements().Where(h => h.Input.IsActive && !on.Contains(h.Id)).ToList()) { h.Input.IsActive = false; n++; log.WriteLine("  switched off: {0} '{1}'", h.Id, h.Label); }
+        return n;
     }
 }

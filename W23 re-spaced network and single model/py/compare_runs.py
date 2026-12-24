@@ -10,7 +10,7 @@ for s in (1, 2, 3, 4):
         c = f"SC{s}-{y}"; K = pd.read_csv(os.path.join(R, c, "named", "links.csv")).set_index("old").new
         S = pd.read_csv(rf"D:\VBOX\bridge\in\w23\set_{c}_conduits.csv").set_index("label")
         J = pd.read_csv(os.path.join(R, c, "exports", f"joins_{c}.csv")); T = pd.read_csv(os.path.join(R, c, "exports", f"transfers_{c}.csv")); T["old"] = T.source + "->" + T.receiver_label
-        cut = set(pd.read_csv(os.path.join(R, c, "split", f"cuts_{c}.csv")).pipe)
+        cut = set(pd.read_csv(os.path.join(R, c, "split", f"cuts_{c}.csv"))["pipe"])
         for yy, f, tag in ((y, f"conduits_{c}a.csv", f"{c}_design"), (2031, f"conduits_{c}-at-2031.csv", f"{c}-2031_analysis")):
             p = os.path.join(SG, f"conduits_{tag}.csv")
             if not os.path.exists(p): print("missing", p); bad += 1; continue

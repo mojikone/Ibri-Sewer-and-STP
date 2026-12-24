@@ -8,7 +8,7 @@ try {
   foreach ($s in $m.DomainDataSet.ScenarioManager.Elements()) { $by[$s.Label] = [int]$s.Id }
   foreach ($l in $labels.Split(';')) {
     $id = $by[$l]; $m.SetActiveScenario($m.Scenarios.Element($id)); $a = [Scen]::Sizes($m)
-    [Scen]::Run($m, $id, $log); $b = [Scen]::Sizes($m); $n = 0; foreach ($k in $a.Keys) { if ($a[$k] -ne $b[$k]) { $n++ } }
+    [Scen]::Run($m, $id, $log); if (-not $m.Scenarios.Element($id).HasResults) { throw "no results for '$l'" }; $b = [Scen]::Sizes($m); $n = 0; foreach ($k in $a.Keys) { if ($a[$k] -ne $b[$k]) { $n++ } }
     $log.WriteLine("  sizes changed by the run: $n"); if ($n) { throw "the run of '$l' changed $n sizes" }
     [Scen]::Export($m, $out, $l.Replace(' ', '_'), $log); $log.WriteLine("  DONE $l = $id"); [IO.File]::WriteAllText("$out\log_$tag.txt", $log.ToString())
   }

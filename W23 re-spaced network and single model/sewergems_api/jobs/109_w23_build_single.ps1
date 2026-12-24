@@ -20,7 +20,7 @@ try {
   $mi = [W22Build]::Remap($c0, $map, $log); Copy-Item "$in\no_joins.csv" "$mi\joins.csv" -Force
   [FinalBuild]::Apply($m, $mi, $log)
   [W23Single]::RemapFile("$in\joins_full.csv", "$mi\joins_full.csv", [string[]]('outfall_id', 'receiver_id', 'template_conduit', 'template_manhole'), $map)
-  [W22Joins]::Apply($m, "$mi\joins_full.csv", $none, $log); [void][W22Infil]::Apply($m, $B, $log); $m.Save(); Say 'stations in, saved'
+  [W22Joins]::Apply($m, "$mi\joins_full.csv", $none, $log); [void][W22Infil]::Apply($m, $B, $log); $m.Save(); Say 'stations in, saved'; [void][W23Single]::SwitchOffLoose($m, $log)
   Say '== loads'
   $yl = New-Object 'System.Collections.Generic.List[int]'; foreach ($y in $YA.Keys) { [YearLoads]::SetYear($m, $YA[$y], 279741, "$in\manhole_loads.csv", "Q_$y", $log); $am.Element($YA[$y]).Label = $y; $yl.Add($YA[$y]) }
   [W22Clean]::Run($m, $B, $yl, $log); $L = @{}
