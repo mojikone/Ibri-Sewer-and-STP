@@ -21,7 +21,8 @@ G, NU, KS = 9.81, 1.141e-6, 1.5e-3
 NAME, YEAR = sys.argv[1], sys.argv[2]
 CHECKS = ["2031", "2036"]
 TAG = f"{NAME}-{YEAR}"
-ROOT = os.path.join(W18, "results", "final_0.75pc_SC1-SC4"); INP = os.path.join(ROOT, "inputs")
+ROOT = os.path.join(W18, "results", "final_0.75pc_SC1-SC4"); INP = os.path.join(ROOT, "inputs_w22")   # W22 layout
+INP0 = os.path.join(ROOT, "inputs")                    # the issued network: Table 11 gradients per size are read from it
 EXP = os.path.join(ROOT, TAG, "exports"); os.makedirs(EXP, exist_ok=True)
 TAB = [(0.1, 4.66), (0.15, 4.08), (0.2, 3.74), (0.3, 3.33), (0.5, 2.91), (0.75, 2.65), (1, 2.5), (1.001, 3.56), (1.5, 3.39),
        (2, 3.28), (3, 3.12), (5, 2.93), (7.5, 2.79), (10, 2.7), (15, 2.57), (20, 2.48), (30, 2.36), (50, 2.22), (75, 2.11),
@@ -38,7 +39,9 @@ cat = pd.read_csv(os.path.join(INP, "catalogue.csv")).sort_values("nominal_mm") 
 CAT = pd.Series(cat.inside_mm.values / 1000.0, index=cat.nominal_mm.values)
 # Table 11 minimum gradient per size (PAM-GUD-203; the design sits on it): from SewerGEMS's design per size in use,
 # 0.075 % for DN900 and above
-S_DES = d.assign(S=(d[["start_inv", "stop_inv"]].max(axis=1) - d[["start_inv", "stop_inv"]].min(axis=1)) / d.length_m)
+_d0 = pd.read_csv(os.path.join(INP0, "conduits_network.csv")); _d0 = _d0[_d0.active == True].copy()
+_d0["NOM"] = _d0.size_label.str.extract(r"(\d+)")[0].astype(int)
+S_DES = _d0.assign(S=(_d0[["start_inv", "stop_inv"]].max(axis=1) - _d0[["start_inv", "stop_inv"]].min(axis=1)) / _d0.length_m)
 SLOPE = S_DES.groupby("NOM").S.agg(lambda s: s.round(6).mode().iloc[0]).to_dict()
 for n in CAT.index:
     if n not in SLOPE: SLOPE[n] = 0.00075 if n >= 900 else {400: 0.00205}.get(n, np.nan)   # Table 11, p29

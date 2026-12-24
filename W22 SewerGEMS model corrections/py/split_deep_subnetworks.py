@@ -59,7 +59,10 @@ _FX = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--fixed=")]        
 if _FX and not DESIGN: FIX = json.load(open(_FX[0], encoding="utf-8")).get(tag, {})   # (the final designs, 2026-11-18)
 os.makedirs(out, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__)); W18 = os.path.dirname(HERE)
-GEO = os.path.join(W18, "..", "W17", "Options 2026-10", "11_Network_options", "S1.gpkg")
+GEO = os.path.join(W18, "..", "W17", "Options 2026-10", "11_Network_options", "S1.gpkg")   # outfalls
+GEO_PIPES = os.path.join(W18, "results", "final_0.75pc_SC1-SC4", "inputs_w22", "pipes.gpkg")  # W22 layout (layout_fix.py)
+S_MAXG = 0.04                                          # 4 % maximum (standard drawings), W22 M2
+SL = {}                                               # W22: the gradient each link is actually laid at
 
 
 def section(D, y):
@@ -78,6 +81,25 @@ def velocity(Q, D, S):
         if A * v_cw(R, S) > Q: hi = y
         else: lo = y
     A, R = section(D, (lo + hi) / 2); return Q / A
+
+
+def tau(Q, D, S):                                     # boundary shear at normal depth, Pa (rho g R S)
+    if not (Q > 0): return 0.0
+    lo, hi = 1e-6 * D, 0.999 * D
+    for _ in range(50):
+        y = (lo + hi) / 2; A, R_ = section(D, y)
+        if A * v_cw(R_, S) > Q: hi = y
+        else: lo = y
+    return 1000 * G * section(D, (lo + hi) / 2)[1] * S
+
+
+def slope_tau(Q, D, t=1.0):                          # W22: gradient giving t Pa at Q by Colebrook-White (the check the
+    lo, hi = 1e-5, 0.2                               # client's tables show); Mara's formula assumes d/D 0.2 and n 0.013
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if tau(Q, D, m) < t: lo = m
+        else: hi = m
+    return hi * 1.002
 
 
 def slope_for(Q, D, vt=V_SC):
@@ -115,8 +137,8 @@ big = (dy.NOM > 200).values
 # the gradient at which SewerGEMS's own 2031 velocity reaches 0.75 m/s: SewerGEMS's velocity scales with the
 # Colebrook-White ratio, so the Colebrook-White target is 0.75 x (Colebrook-White / SewerGEMS) at the laid gradient
 def _target(q, d, s0, v_sg):
-    v_cw = velocity(q, d, s0)
-    return V_SC * v_cw / v_sg if v_sg > 0 and v_cw > 0 else V_SC
+    v_cw = velocity(q, d, s0)                          # W22: aim 0.3 % over 0.75 so no laid pipe reads 0.749
+    return 1.003 * (V_SC * v_cw / v_sg if v_sg > 0 and v_cw > 0 else V_SC)
 dy["S_REQ"] = [slope_for(q, d, _target(q, d, s0, v)) if b else np.nan
                for q, d, s0, v, b in zip(dy.Q31, dy.D, dy.S_LAID, dy.V31_SG, big)]
 lab = mh.label.to_dict(); xy = {i: (r.x, r.y) for i, r in mh.iterrows()}
@@ -163,7 +185,7 @@ dy["V56"] = [_scaled(v, q, d, s0, s1) for v, q, d, s0, s1 in zip(dy.V56_SG, dy.Q
 ground = mh.ground.where(mh.ground > 100).to_dict()
 import geopandas as gpd
 from shapely.geometry import Point, LineString
-geo_pipes = gpd.read_file(GEO, layer="pipes").set_index("label").geometry
+geo_pipes = gpd.read_file(GEO_PIPES, layer="pipes").set_index("label").geometry
 geo_out = gpd.read_file(GEO, layer="outfalls").set_index("label")
 terminals = sorted(set(dy.DN) - set(dy.UP))
 above = dy.groupby("DN").UP.first()
@@ -178,6 +200,11 @@ sub_terminal = {lab[t]: t for t in terminals}
 links = {}                                            # id -> dict(up, dn, L, D, S, nom, sub, kind)
 for r in dy.itertuples():
     links[r.Index] = dict(up=r.UP, dn=r.DN, L=r.length_m, D=r.D, S=r.S_NEW, S0=r.S_LAID, nom=r.NOM, sub=r.SUB, kind="pipe", label=r.label)
+    # W22 M0c: at least 1 Pa at max(2031 peak, 1.5 L/s), Mara, Sleigh & Tayler as G203 p27: Smin = 5.5e-3 tau^1.23 Q^-0.461
+    q31 = r.Q31 * 1000 if np.isfinite(r.Q31) else 0.0
+    links[r.Index]["S"] = max(r.S_NEW, 5.5e-3 * max(q31, 1.5) ** -0.461, slope_tau(max(q31, 1.5) / 1000, r.D))
+    # W22 M2: on falling ground the pipe may follow the ground up to 4 %, and never past 3.0 m/s at the design flow
+    links[r.Index]["SCAP"] = max(links[r.Index]["S"], min(S_MAXG, slope_for(r.Q56, r.D, V_MAX) if r.Q56 > 0 else S_MAXG))
 
 
 def cover_limit(k):                                   # shallowest upstream invert the cover allows on link k
@@ -198,8 +225,16 @@ def relay(active):
         for k in out_of.get(n, []):
             l = links[k]
             # crowns matched: the outgoing soffit is never above an incoming soffit (nor its invert above an incoming invert)
-            u = min(arr.get(n, np.inf), crown.get(n, np.inf) - l["D"], cover_limit(k))
-            d = u - l["S"] * l["L"]; li[k] = (u, d)
+            gu, gd = ground.get(l["up"], np.nan), ground.get(l["dn"], np.nan)
+            u = min(arr.get(n, np.inf), crown.get(n, np.inf) - l["D"], gu - (COVER + l["D"]) if not np.isnan(gu) else np.inf)
+            s_ = l["S"]
+            if not np.isnan(gd):                     # W22 M2/M5b: keep the run's gradient unless the ground falls
+                dcov = gd - (COVER + l["D"])         # steeper; then follow it at minimum cover, up to the cap
+                if u - s_ * l["L"] > dcov:
+                    s_ = min((u - dcov) / l["L"], l.get("SCAP", S_MAXG))
+                    if u - s_ * l["L"] > dcov: u = dcov + s_ * l["L"]   # cap reached: the upstream end goes deeper
+            if not np.isfinite(u): u = cover_limit(k)
+            d = u - s_ * l["L"]; li[k] = (u, d); SL[k] = s_
             inv[n] = min(inv.get(n, np.inf), u, arr.get(n, np.inf))
             arr[l["dn"]] = min(arr.get(l["dn"], np.inf), d)
             crown[l["dn"]] = min(crown.get(l["dn"], np.inf), d + l["D"])
@@ -408,7 +443,8 @@ for k in active:
     l = links[k]; u, d = li[k]
     du, dd = ground.get(l["up"], np.nan) - u, ground.get(l["dn"], np.nan) - d
     if l["kind"] == "pipe":
-        r = dy.loc[k]; v31, v56, s0, s1, st, run = r.V31, r.V56, r.S_LAID, r.S_NEW, bool(r.STEEP), int(r.RUN)
+        r = dy.loc[k]; s0, st, run = r.S_LAID, bool(r.STEEP), int(r.RUN); s1 = (u - d) / l["L"]
+        v31, v56 = velocity(r.Q31, l["D"], s1), velocity(r.Q56, l["D"], s1)
     else:
         t = next(j for j in best["joins"] if ("join", j["source"]) == k)
         v31, v56 = velocity(t["flow31_m3d"] / 86400.0, l["D"], l["S"]), velocity(t["flow_m3d"] / 86400.0, l["D"], l["S"])
@@ -421,6 +457,9 @@ for k in active:
     else: cls = "Above DN200, 0.75 m/s as laid"
     rows.append(dict(label=l["label"], sub=l["sub"], kind=l["kind"], dn_mm=int(l["nom"]), length_m=round(l["L"], 1),
                      s_laid_pc=round(s0 * 100, 3), s_new_pc=round(s1 * 100, 3), steepened=int(st),
+                     s_min_pc=round(l["S"] * 100, 3), follows_ground=int(s1 > l["S"] + 1e-7),
+                     tau_pa=round(tau(max(r.Q31 if l["kind"] == "pipe" else t["flow31_m3d"] / 86400.0, 0.0015), l["D"], s1), 2),
+                     up_inv=round(u, 3), dn_inv=round(d, 3), up_id=l["up"], dn_id=l["dn"], d_mm=round(l["D"] * 1000, 1),
                      s_band=band(s1) if st else "", run=run, v2031_ms=round(v31, 3), v2056_ms=round(v56, 3),
                      under075=int(v31 < V_SC), over3=int(v56 > V_MAX), depth_up_m=round(du, 2), depth_dn_m=round(dd, 2),
                      depth_max_m=round(max(du, dd), 2), deep12=int(max(du, dd) > DMAX), map_class=cls, _k=k))

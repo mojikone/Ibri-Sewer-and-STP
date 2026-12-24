@@ -1,0 +1,41 @@
+{
+ "reconnected": [
+  [
+   "O12-M302",
+   "O12-M301",
+   "O12-M300",
+   "O12-M299",
+   "O12-M298",
+   "O12-M297"
+  ],
+  [
+   "O12-M346",
+   "O12-M345",
+   "O12-M344"
+  ],
+  [
+   "O1-M2226",
+   "O1-M2225",
+   "O1-M2224",
+   "O1-M2223",
+   "O1-M2222"
+  ]
+ ],
+ "pipes_before": 19083,
+ "pipes_after": 20773,
+ "manholes_added": 1690,
+ "manholes_moved": 11955,
+ "km_before": 1498.29,
+ "km_after": 1497.63,
+ "pipes_over_spacing_after_by_start_size": 0,
+ "longest_m": 132.8,
+ "shortest_m": 5.0,
+ "chains": 7128,
+ "stretches": 10953,
+ "bend_manholes": 1052,
+ "ground_change_m_p5_p50_p95": [
+  -0.13,
+  0.0,
+  0.18
+ ]
+}

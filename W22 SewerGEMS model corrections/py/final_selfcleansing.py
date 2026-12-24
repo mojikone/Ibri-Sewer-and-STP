@@ -33,7 +33,9 @@ def velocity(Q, D, S):
 rows, md = [], ["| case | above DN200 | under 0.75 m/s at 2031 | of these, still under at 2036 | pumping stations (new) |", "|---|---|---|---|---|"]
 for s in ("SC1", "SC2", "SC3", "SC4"):
     for y in ("2051", "2056", "2061"):
-        t = f"{s}-{y}"; P = pd.read_csv(os.path.join(R, t, "split", f"pipes_{t}.csv")); S = json.load(open(os.path.join(R, t, "split", f"summary_{t}.json")))
+        t = f"{s}-{y}"
+        if not os.path.exists(os.path.join(R, t, "split", f"pipes_{t}.csv")): continue   # W22: cases run so far
+        P = pd.read_csv(os.path.join(R, t, "split", f"pipes_{t}.csv")); S = json.load(open(os.path.join(R, t, "split", f"summary_{t}.json")))
         q36 = pd.read_csv(os.path.join(R, t, "exports", f"conduits_{t}-at-2036.csv")).set_index("label")
         dia = q36.diameter_mm / 1000.0
         big = P[(P.kind == "pipe") & (P.dn_mm > 200)].copy(); u = big[big.under075 == 1].copy()
