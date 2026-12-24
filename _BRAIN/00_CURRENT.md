@@ -1,6 +1,6 @@
 # What is current, and what is not — checked 2026-09-14
 
-**2026-12-24: W22 (`W22 SewerGEMS model corrections/`) corrects the 12 concept-design models for handover on the issued basis (W18), plus 1 Pa at a 1.5 L/s minimum flow. Every issue, decision and rule is in ONE file: `_BRAIN/MODEL_FIXES_12_MODELS.md`. Read it first for anything about the 12 models. SC1-2056 corrected in the engine on 2026-12-24, awaiting the engineer's review.**
+**2026-12-24: W22 (`W22 SewerGEMS model corrections/`) corrects the 12 concept-design models for handover on the issued basis (W18), plus 1 Pa at a 1.5 L/s minimum flow. Every issue, decision and rule is in ONE file: `_BRAIN/MODEL_FIXES_12_MODELS.md`. Read it first for anything about the 12 models. SC1-2056 corrected in the engine on 2026-12-24, awaiting the engineer's review (tables: `SC1-2056/client/SC1-2056_hydraulic_tables.xlsx` in W22).**
 
 **2026-12-14: W20 (`W20 uniform loads and cleansing slopes/`) is the working folder for the client's new requirements (equal plot flow, cleansing for every size, tractive force). Decisions: `W20.../docs/DECISIONS.md`; trials: `docs/TRIALS_SC1-2056.md`. W18 and R12 stay the issued design and report until the engineer settles the slope rule.**
 
