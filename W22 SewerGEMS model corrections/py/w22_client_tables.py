@@ -30,6 +30,7 @@ def normal(Q, D, S):
 
 
 P = pd.read_csv(os.path.join(R, c, "split", f"pipes_{c}.csv")); P = P[P.kind == "pipe"].copy()
+P["length_m"] = P.label.map(pd.read_csv(os.path.join(R, "inputs_w22", "conduits_network.csv")).set_index("label").length_m).fillna(P.length_m)   # unrounded
 K = pd.read_csv(os.path.join(R, c, "named", "links.csv")).set_index("old")
 N = pd.read_csv(os.path.join(R, c, "named", "nodes.csv")).set_index("id")
 S = pd.read_csv(os.path.join(R, c, "named", "stations.csv"))
