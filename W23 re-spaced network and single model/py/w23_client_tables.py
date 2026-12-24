@@ -5,7 +5,7 @@ Usage: python w23_client_tables.py SC1-2056 [out folder] -> <case>_SewerGEMS_tab
 import os, sys, math
 import numpy as np, pandas as pd, xlsxwriter
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.join(W, "results", "final_0.75pc_SC1-SC4")
-T = os.environ.get("W23_TABLES", r"D:\VBOX\bridge\out\w23\tables_r1"); c = sys.argv[1]; Y = c[-4:]
+T = os.environ.get("W23_TABLES", r"D:\VBOX\bridge\out\w23\tables_r2"); c = sys.argv[1]; Y = c[-4:]
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(R, c, "client"); os.makedirs(OUT, exist_ok=True)
 KEY = lambda s: s.str.replace(r"(\d+)", lambda m: m.group(1).zfill(6), regex=True)
 
@@ -49,6 +49,9 @@ deep = DM[DM["Depth (m)"] > 12].Label; CK = [("Conduits", len(P), f"including th
       ("Above DN200, velocity under 0.75 m/s in 2031 (km)", round(float(L[slow].sum()) / 1000, 1), "gradient steepened up to 0.75 %"), ("Manholes deeper than 12 m", len(deep), f"{int(deep.isin(LW).sum())} of them lift wet wells; PAM-GUD-203 p33, about 10-12 m cover"),
       ("Deepest manhole (m)", round(float(DM["Depth (m)"].max()), 2), ""), ("Backdrops (drop 0.6-2 m)", int((DM["Drop structure"] == "Backdrop").sum()), "PAM-GUD-203 p30"),
       ("Vortex drop shafts (drop over 2 m)", int((DM["Drop structure"] == "Vortex drop shaft (> 2 m)").sum()), "PAM-GUD-203 p30"), ("Pumping stations, plant inlets included", len(St), "")]
+ND = pd.read_csv(os.path.join(R, "not_designed.csv")); np_, nm_ = (ND.type == "pipe"), (ND.type == "manhole")      # job 123: switched off in the model, with the same words in its Notes
+CK.append(("Pipes laid out, not designed because of the terrain", int(np_.sum()), f"{ND.length_m.sum() / 1000:.1f} km, with {int(nm_.sum())} manholes; in the model, switched off, no flow; sheet Not designed"))
+ND = pd.DataFrame({"Element": ND.type.str.capitalize(), "ID": ND.id.astype(str), "Label": ND.label, "Start Node": ND.start, "Stop Node": ND.stop, "Length (m)": ND.length_m, "X (m)": ND.x, "Y (m)": ND.y, "Status": "Laid out, not designed because of the terrain"})
 f = os.path.join(OUT, f"{c}_SewerGEMS_tables.xlsx"); X = xlsxwriter.Workbook(f, {"constant_memory": False, "strings_to_numbers": False})
 H = X.add_format({"bold": True, "text_wrap": True, "valign": "vcenter", "bg_color": "#DDEBF7", "border": 1}); FM = {k: X.add_format({"num_format": "#,##0" + ("." + "0" * k if k else "")}) for k in range(8)}
 
@@ -72,8 +75,8 @@ w = X.add_worksheet("Checks"); w.set_column(0, 0, 62); w.set_column(1, 1, 12); w
 for j, h in enumerate(("Check", "Result", "Reference")): w.write_string(0, j, h, H)
 for i, r in enumerate(CK, 1): w.write_string(i, 0, r[0]); w.write_number(i, 1, r[1]); w.write_string(i, 2, r[2])
 n = len(CK) + 2; w.write_string(n, 0, f"Scenario sheets: SewerGEMS results of '{c} design' and '{c}-2031 analysis', with its column names, units and decimals.")
-w.write_string(n + 1, 0, "Limits are judged on the values as shown, for example a velocity shown as 0.75 m/s meets 0.75 m/s."); w.write_string(n + 2, 0, "Design checks and Pumping stations: values that SewerGEMS does not report.")
+w.write_string(n + 1, 0, "Limits are judged on the values as shown, for example a velocity shown as 0.75 m/s meets 0.75 m/s."); w.write_string(n + 2, 0, "Design checks, Pumping stations and Not designed: information that SewerGEMS does not report.")
 for y, nm in ((Y, f"{Y} design"), ("2031", "2031 analysis")):
     for k, lab in (("conduits", "Conduits"), ("manholes", "Manholes")): write(f"{lab} {nm}", *S[k, y][:2])
-frame("Design checks conduits", DC, {h: (1 if "%" in h else 2 if "m/s" in h else 2) for h in DC}); frame("Design checks manholes", DM, {h: 2 for h in DM}); frame("Pumping stations", St, {h: 2 for h in St})
+frame("Design checks conduits", DC, {h: (1 if "%" in h else 2 if "m/s" in h else 2) for h in DC}); frame("Design checks manholes", DM, {h: 2 for h in DM}); frame("Pumping stations", St, {h: 2 for h in St}); frame("Not designed", ND, {"Length (m)": 1, "X (m)": 2, "Y (m)": 2})
 X.close(); hard = sum(r[1] for r in CK[2:7]); print(c, "written; hard checks not zero:", hard, "|", "; ".join(f"{r[0]} {r[1]}" for r in CK[7:12])); sys.exit(1 if hard else 0)

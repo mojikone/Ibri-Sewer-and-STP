@@ -4,7 +4,7 @@ import os, re, sys, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from decimal import Decimal, ROUND_HALF_UP
 from xml.sax.saxutils import unescape
-W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.join(W, "results", "final_0.75pc_SC1-SC4"); T = os.environ.get("W23_TABLES", r"D:\VBOX\bridge\out\w23\tables_r1")
+W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.join(W, "results", "final_0.75pc_SC1-SC4"); T = os.environ.get("W23_TABLES", r"D:\VBOX\bridge\out\w23\tables_r2")
 Q = [Decimal(1).scaleb(-k) for k in range(10)]
 
 
@@ -19,7 +19,7 @@ def one(a):
     st = rd("xl/styles.xml"); nf = dict(re.findall(r'<numFmt numFmtId="(\d+)" formatCode="([^"]+)"', st)); nf.update({"3": "#,##0", "4": "#,##0.00", "0": "General", "1": "0", "2": "0.00"})
     xf = [nf.get(x, x) for x in re.findall(r'<xf numFmtId="(\d+)"', st[st.index("<cellXfs"):])]; names = re.findall(r'<sheet name="([^"]+)"', rd("xl/workbook.xml")); n = bad = 0; ex = []
     for i, nm in enumerate(names, 1):
-        if " design" not in nm and " analysis" not in nm: continue
+        if not nm.startswith(("Conduits ", "Manholes ")): continue
         kind, scen = nm.split(" ", 1); t = [l.rstrip("\n").split("\t") for l in open(os.path.join(T, f"{c}{'-2031_analysis' if '2031' in scen else '_design'}_{kind.lower()}.tsv"), encoding="utf-8")]
         head = ["ID", "Label"] + [(lambda p: f"{p[0]} ({p[1]})" if p[2] and p[1] else p[0])(h.split("~")) for h in t[0][3::2]]; want = {r[0]: [r[0], r[1]] + r[3::2] for r in t[1:]}; got = 0
         for ri, row in enumerate(re.finditer(r"<row [^>]*?(?:/>|>(.*?)</row>)", rd(f"xl/worksheets/sheet{i}.xml"), re.S)):
