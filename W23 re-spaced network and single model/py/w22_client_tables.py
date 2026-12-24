@@ -54,11 +54,24 @@ for r in P.itertuples():
                  "Cover (Start) (m)": gu - r.up_inv - D, "Cover (Stop) (m)": gdn - r.dn_inv - D,
                  "Depth to Invert (Start) (m)": gu - r.up_inv, "Depth to Invert (Stop) (m)": gdn - r.dn_inv,
                  f"Flow {YEAR} (L/s)": Qd, "Capacity (Full Flow) (L/s)": cap, f"Flow / Capacity {YEAR} (%)": Qd / cap * 100,
-                 f"Depth/Rise {YEAR} (d/D)": dd, "d/D Limit": LIM(r.dn_mm), f"Velocity {YEAR} (m/s)": vd,
-                 "Flow 2031 (L/s)": Q3, "Depth/Rise 2031 (d/D)": d3, "Velocity 2031 (m/s)": v3,
+                 f"Normal Depth/Rise {YEAR} (d/D)": dd, "d/D Limit": LIM(r.dn_mm), f"Velocity {YEAR} (m/s)": vd,
+                 "Flow 2031 (L/s)": Q3, "Normal Depth/Rise 2031 (d/D)": d3, "Velocity 2031 (m/s)": v3,
                  "Tractive Stress at max(Q2031, 1.5 L/s) (Pa)": tf,
                  "Laid to Follow Ground": "Yes" if r.follows_ground else ""})
 C = pd.DataFrame(rows).sort_values("Label", key=lambda x: x.str.replace(r"(\d+)", lambda m: m.group(1).zfill(6), regex=True))
+# velocities as SewerGEMS reports them (its own differ from normal depth by up to 0.1 m/s on DN200 under about 1.2 L/s), only when
+# the run is of this very design: same pipes, flows, sizes and inverts
+RUNS = os.environ.get("W23_RUNS", r"D:\VBOX\bridge\out\w23\runs"); src = "engine"
+fr = {YEAR: os.path.join(RUNS, f"conduits_{c}_design.csv"), "2031": os.path.join(RUNS, f"conduits_{c}-2031_analysis.csv")}
+if all(os.path.exists(x) for x in fr.values()):
+    m = {y: pd.read_csv(x).set_index("label").reindex(C.Label) for y, x in fr.items()}
+    same = all((abs(m[y].flow_m3d.values / 86.4 - C[f"Flow {y} (L/s)"].values) <= 0.001 * C[f"Flow {y} (L/s)"].values + 1e-3).all()
+               and (abs(m[y].diameter_mm.values - C["Internal Diameter (mm)"].values) < 0.1).all()
+               and (abs(m[y].start_inv.values - C["Invert (Start) (m)"].values) < 0.001).all() for y in m)
+    if same:
+        for y in m: C[f"Velocity {y} (m/s)"] = m[y].velocity_ms.values
+        src = "SewerGEMS"
+print("velocities from", src)
 # manholes: invert = lowest pipe invert; incoming invert above it = drop
 ins = P.groupby("dn_id").dn_inv.apply(list); outs = P.groupby("up_id").up_inv.min()
 mrows = []
@@ -81,7 +94,7 @@ St = S.rename(columns={"name": "Label", "kind": "Type", "system": "System", "dep
 St["Type"] = St.Type.str.replace("plant inlet", "Plant inlet pumping station").str.replace("lift", "Lift station").str.replace("pump", "Pumping station")
 chk = [("Conduits", len(C), ""), ("Manholes", len(Mh), ""),
        ("Cover below 1.3 m over the pipe crown", int(((C["Cover (Start) (m)"] < COVER - 0.005) | (C["Cover (Stop) (m)"] < COVER - 0.005)).sum()), "PAM-GUD-203; design minimum 1.3 m"),
-       (f"d/D over its limit at {YEAR}", int((C[f"Depth/Rise {YEAR} (d/D)"] > C["d/D Limit"] + 1e-3).sum()), "0.65 to DN355, 0.50 above"),
+       (f"d/D over its limit at {YEAR}", int((C[f"Normal Depth/Rise {YEAR} (d/D)"] > C["d/D Limit"] + 1e-3).sum()), "0.65 to DN355, 0.50 above"),
        (f"Velocity over 3.0 m/s at {YEAR}", int((C[f"Velocity {YEAR} (m/s)"] > 3.0).sum()), "PAM-GUD-203 p27"),
        ("Slope over 4 %", int((C["Slope (%)"] > 4.0 + 1e-4).sum()), "standard drawings"),
        ("Tractive stress under 1.0 Pa at max(Q2031, 1.5 L/s)", int((C["Tractive Stress at max(Q2031, 1.5 L/s) (Pa)"] < 0.995).sum()), "PAM-GUD-203 p27 (Mara, Sleigh & Tayler)"),
