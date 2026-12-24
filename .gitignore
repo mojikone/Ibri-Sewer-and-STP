@@ -104,3 +104,12 @@ W22 SewerGEMS model corrections/results/loads/w22_plot_manhole_check.csv
 /W23 re-spaced network and single model/results/rising_mains.gpkg
 /W23 re-spaced network and single model/data/
 **/__pycache__/
+
+# W24: the same engine outputs and inputs
+/W24 round gradients 0.01pc/results/final_0.75pc_SC1-SC4/SC*/
+/W24 round gradients 0.01pc/results/final_0.75pc_SC1-SC4/inputs_w22/
+/W24 round gradients 0.01pc/results/final_0.75pc_SC1-SC4/inputs_w22_R3_reference/
+/W24 round gradients 0.01pc/results/final_0.75pc_SC1-SC4/inputs/
+/W24 round gradients 0.01pc/results/loads/
+/W24 round gradients 0.01pc/results/rising_mains.gpkg
+/W24 round gradients 0.01pc/data/
