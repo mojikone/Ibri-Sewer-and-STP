@@ -14,3 +14,6 @@
 | SC4-2051 | 19619 | 0 | 0 | 0 | 1511 | 343 | -0.188 | 0.0 | 0.4 | 0.0 | 307 | 318 | 15.91 | 16.0 | 4.4 | 4.4 | 2.71 |
 | SC4-2056 | 19619 | 0 | 0 | 0 | 1509 | 342 | -0.302 | 0.0 | 0.67 | 0.0 | 321 | 340 | 16.03 | 16.15 | 9.2 | 9.2 | 2.782 |
 | SC4-2061 | 19619 | 0 | 0 | 0 | 1522 | 343 | -0.351 | 0.0 | 0.43 | 0.0 | 346 | 365 | 16.14 | 16.23 | 14.3 | 14.3 | 2.819 |
+
+Depths here are the design's own, at every node, outfalls and lift ends included. SewerGEMS's manhole depths give 11 to 18 more manholes over 12 m per
+design (SC1-2056: 321 to 338); those are the figures to quote.
