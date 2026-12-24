@@ -91,7 +91,7 @@ St = S.rename(columns={"name": "Label", "kind": "Type", "system": "System", "dep
                        "ground_m": "Elevation (Ground) (m)", "q_design_ls": f"Design Flow {YEAR} (L/s)",
                        "q_2031_ls": "Flow 2031 (L/s)", "g203_type": "PAM-GUD-203 Type", "pumps_to": "Pumps To",
                        "force_main_m": "Force Main Length (m)", "x": "X (m)", "y": "Y (m)"}).drop(columns=["old"])
-St["Type"] = St.Type.str.replace("plant inlet", "Plant inlet pumping station").str.replace("lift", "Lift station").str.replace("pump", "Pumping station")
+St["Type"] = St.Type.map({"plant inlet": "Plant inlet pumping station", "lift": "Lift station", "pump": "Pumping station"})
 chk = [("Conduits", len(C), ""), ("Manholes", len(Mh), ""),
        ("Cover below 1.3 m over the pipe crown", int(((C["Cover (Start) (m)"] < COVER - 0.005) | (C["Cover (Stop) (m)"] < COVER - 0.005)).sum()), "PAM-GUD-203; design minimum 1.3 m"),
        (f"d/D over its limit at {YEAR}", int((C[f"Normal Depth/Rise {YEAR} (d/D)"] > C["d/D Limit"] + 1e-3).sum()), "0.65 to DN355, 0.50 above"),

@@ -1,0 +1,48 @@
+"""W23 gate: every cell of the scenario sheets of the client's workbooks, as Excel displays it, against the text SewerGEMS shows (job 120).
+Reads the finished xlsx itself (values, number formats), not the script that wrote it. Usage: python check_tables.py [folder with the workbooks]; exit 1 on any difference"""
+import os, re, sys, zipfile
+from concurrent.futures import ProcessPoolExecutor
+from decimal import Decimal, ROUND_HALF_UP
+from xml.sax.saxutils import unescape
+W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.join(W, "results", "final_0.75pc_SC1-SC4"); T = os.environ.get("W23_TABLES", r"D:\VBOX\bridge\out\w23\tables_r1")
+Q = [Decimal(1).scaleb(-k) for k in range(10)]
+
+
+def shown(v, k):
+    """a number under the format #,##0.000 with k decimals: Excel keeps 15 significant digits and rounds halves away from zero"""
+    return f"{Decimal(format(float(v), '.15g')).quantize(Q[k], ROUND_HALF_UP):,}"
+
+
+def one(a):
+    c, f = a; z = zipfile.ZipFile(f); rd = lambda n: z.read(n).decode("utf-8")
+    ss = [unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", x)), {"&quot;": '"'}) for x in re.findall(r"<si>(.*?)</si>", rd("xl/sharedStrings.xml"), re.S)]
+    st = rd("xl/styles.xml"); nf = dict(re.findall(r'<numFmt numFmtId="(\d+)" formatCode="([^"]+)"', st)); nf.update({"3": "#,##0", "4": "#,##0.00", "0": "General", "1": "0", "2": "0.00"})
+    xf = [nf.get(x, x) for x in re.findall(r'<xf numFmtId="(\d+)"', st[st.index("<cellXfs"):])]; names = re.findall(r'<sheet name="([^"]+)"', rd("xl/workbook.xml")); n = bad = 0; ex = []
+    for i, nm in enumerate(names, 1):
+        if " design" not in nm and " analysis" not in nm: continue
+        kind, scen = nm.split(" ", 1); t = [l.rstrip("\n").split("\t") for l in open(os.path.join(T, f"{c}{'-2031_analysis' if '2031' in scen else '_design'}_{kind.lower()}.tsv"), encoding="utf-8")]
+        head = ["ID", "Label"] + [(lambda p: f"{p[0]} ({p[1]})" if p[2] and p[1] else p[0])(h.split("~")) for h in t[0][3::2]]; want = {r[0]: [r[0], r[1]] + r[3::2] for r in t[1:]}; got = 0
+        for ri, row in enumerate(re.finditer(r"<row [^>]*?(?:/>|>(.*?)</row>)", rd(f"xl/worksheets/sheet{i}.xml"), re.S)):
+            cells = []
+            for s, ty, v in re.findall(r'<c r="[A-Z]+\d+"(?: s="(\d+)")?(?: t="(\w+)")?>(?:<v>([^<]*)</v>)?</c>', row.group(1) or ""):
+                if ty == "s": cells.append(ss[int(v)])
+                else: fc = xf[int(s)] if s else "General"; cells.append(shown(v, len(fc.split(".")[1]) if "." in fc else 0) if fc.startswith("#,##0") else v)
+            if ri == 0:
+                if cells != head: bad += 1; ex.append((nm, "headers", cells, head))
+                continue
+            cells[0] = cells[0].replace(",", ""); w = want.get(cells[0]); got += 1; n += len(cells)
+            if w is None or len(w) != len(cells): bad += 1; ex.append((nm, cells[:3], "row")); continue
+            for h, g, x in zip(head, cells, w):
+                if g != x: bad += 1; len(ex) < 6 and ex.append((nm, cells[1], h, g, x))
+        if got != len(want): bad += 1; ex.append((nm, got, len(want), "rows"))
+    return c, n, bad, ex[:6]
+
+
+if __name__ == "__main__":
+    D = sys.argv[1] if len(sys.argv) > 1 else None; J = []
+    for s in (1, 2, 3, 4):
+        for y in (2051, 2056, 2061):
+            c = f"SC{s}-{y}"; f = os.path.join(D or os.path.join(R, c, "client"), f"{c}_SewerGEMS_tables.xlsx"); J.append((c, f)) if os.path.exists(f) else None
+    with ProcessPoolExecutor(6) as p: out = list(p.map(one, J))
+    for c, n, b, ex in out: print(f"{c}: {n:,} cells compared, {b} different", *ex, sep="\n    " if ex else "")
+    ok = len(out) == 12 and not any(o[2] for o in out); print("TABLES", "PASSED" if ok else "NOT PASSED", f"{len(out)} workbooks, {sum(o[1] for o in out):,} cells"); sys.exit(0 if ok else 1)
