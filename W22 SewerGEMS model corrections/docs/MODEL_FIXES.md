@@ -1,0 +1,62 @@
+# W22: corrections to the 12 concept-design SewerGEMS models (the single register)
+
+**Read this first in any chat that touches the 12 models (SC1-SC4 x 2051/2056/2061).** It holds every issue found,
+every decision and every rule for the corrected models. Add to it; do not start a second list elsewhere.
+
+- Started 2026-12-24. W22 = a copy of W18's engine (`py/`, `sewergems_api/`, `data/`, `docs/`, `results/loads`,
+  `results/final_0.75pc_SC1-SC4/inputs`, `fixed_stations.json`). The issued SC1-2056 is kept as
+  `results/final_0.75pc_SC1-SC4/SC1-2056_issued/` for before/after comparison.
+- W18 stays the record of the issued concept report (First Issue 3 Dec 2026). W20/W21 (client's December rules,
+  self-cleansing note) are a separate track and are NOT the basis here.
+
+## Decisions (engineer)
+
+| # | Date | Decision | Status |
+|---|---|---|---|
+| M0 | 2026-12-24 | **Basis A: the issued concept report's basis** (W18 flows per plot/manhole, design years 2051/2056/2061, self-cleansing 0.75 m/s above DN200 at the 2031 peak, Table 11 minimum gradients, d/D 0.65 to DN355 and 0.50 above, Colebrook-White ks 1.5 mm, 720 L/km/day infiltration, Peltier-Merrimack peaking, SewerGEMS catalogue sizes). Not the W20 client rules. | agreed |
+| M0b | 2026-12-24 | **Order: SC1-2056 first with our own engine, show the engineer, then the other 11, then SewerGEMS, then the web app** (sewer.omanfp.com, in a child session, once the models are final). | agreed |
+| M0c | 2026-12-24 | **Self-cleansing adds tractive force: every pipe carries at least 1 Pa at max(2031 peak, 1.5 L/s)**, Mara, Sleigh & Tayler, the source G203 p27 cites for Smin = 5.5e-3 tau^1.23 Q^-0.461 (Q in L/s). At 1.5 L/s that is 0.46 %, so DN200 at its Table 11 0.50 % already meets it (the concept report's basis, engineer). Rule per pipe: gradient = max(Table 11 minimum, 1 Pa slope); pipes above DN200 also steepened toward 0.75 m/s at the 2031 peak within the cap, as issued. The client tables carry the shear stress per pipe as the proof. | agreed |
+| M1 | 2026-12-24 | **Manhole invert = the lowest pipe invert at that manhole.** No manhole deeper or shallower than its lowest pipe; check every manhole in every model. | to do |
+| M2 | 2026-12-24 | **Falling ground: pipes follow the ground at minimum cover**, gradient up to 4 % (standard drawings), velocity <= 3.0 m/s at the design flow (G203 p27). Today every pipe is laid at the Table 11 minimum and pushed down until its downstream end has cover, so its upstream end is deeper than needed (3,190 pipes, 245 km in SC1-2056). Keep cover at the minimum wherever the ground allows. | to do |
+| M3 | 2026-12-24 | **Drops.** Backdrop manholes are cheap and acceptable; **vortex drop shafts (drops over 2 m, G203 p30) are to be avoided as far as possible.** A drop over 0.6 m needs a backdrop (G203 p30). Remove or reduce a drop where the fix is easy; never at the cost of a deeper network downstream. Order of fixes, least disruptive first: (1) steepen the incoming branch (<= 4 %, <= 3 m/s) so it arrives lower; (2) steepen the last pipe(s) before the junction, same limits; (3) connect the branch at a manhole further downstream, only where the main does not end deeper at its outlet; (4) stepped drops of 2 m or less over successive manholes; (5) backdrop 0.6-2 m; (6) vortex shaft over 2 m only as the last resort, listed. | to do |
+| M4 | 2026-12-24 | **Manhole spacing per G203 Table 12 (p30): DN200-315 100 m, 350-900 120 m, 1000-1400 150 m, over 1400 200 m**, and engineered: spread evenly along a street (230 m -> 80 + 80 + 70, not 100 + 100 + 30). | to do |
+| M5 | 2026-12-24 | **Sharp bends are manholes, not bends.** In SewerGEMS a conduit vertex acts as a bend; a sharp change of direction must be a manhole. Threshold to be set from the guideline / standard drawings and stated. | to do |
+| M6 | 2026-12-24 | **Pipe size never decreases downstream**; where the size increases at a manhole, crowns line up (soffit matching), not inverts. | check |
+| M7 | 2026-12-24 | **A manhole at every junction and every change of direction, size or gradient.** Re-spacing (M4) must not remove any of these. | check |
+| M8 | 2026-12-24 | **Depth and pumping stations re-checked after the fixes**: steepening can push manholes past 12 m; the station count may change and must be reported. | check |
+| M9 | 2026-12-24 | **SewerGEMS traps already paid for**: repeat the design until no pipe size changes; analysis years LOCAL alternatives and calc options, no resizing in analysis; diameter read from the catalogue size reference, not the stale typed field; flows stored in cfs. | standing |
+| M10 | 2026-12-24 | **Pumping stations and rising mains re-checked** if the flows reaching them change. | check |
+| M11 | 2026-12-24 | **Names as in the issued report** (STP-1, STP-2, STP-3 ...); no internal labels in anything the client receives. | check |
+| M12 | 2026-12-24 | **The client checks hydraulics the way SewerGEMS shows them.** Deliver Excel tables for ALL pipes and ALL manholes with SewerGEMS-style headers and units: label, start/stop node, length, size, material, Manning/CW roughness, invert start/stop, slope, flow, capacity (full), d/D, depth of flow, velocity, cover start/stop; manhole label, ground, invert, depth, structure type (drop/backdrop), incoming/outgoing inverts, flow. Every row must be defensible: no d/D over limit, no velocity over 3 m/s, no unexplained drop, no manhole invert mismatch, cover >= minimum. Self-check the tables before they leave. | to do |
+| M13 | 2026-12-24 | The fixes change depths, drops and possibly stations, so the corrected models will not match the issued report's lengths, depths, stations and BOQ: the handover needs a covering note or a report revision (engineer to decide). | open |
+
+## Audit of the delivered SC1-2056 model (2026-12-24, `py/audit_model.py`, read from the .stsw.sqlite, design scenario)
+
+Pipes oriented by invert first: **8,712 of 19,083 conduits are stored downstream-first** in the model (without that, a
+naive check reports 253 false size decreases). 19,083 pipes, 1,497.8 km, deepest manhole 16.14 m.
+
+| Issue | Measured | Note |
+|---|---|---|
+| M1 manhole invert vs lowest pipe | **0 mismatches** (manholes, all) | What shows on the profiles is M3: branches arriving metres above the manhole floor. Outfalls, wet wells and lift stubs still to check |
+| Cover below 1.3 m over the soffit | 0 | |
+| M2 upstream end deeper than the cover needs, on falling ground | **2,552 pipes, 198.6 km**, mean 0.75 m too deep | the earlier 3,190 / 245 km came from the engine's tables with a looser test; this is the model itself |
+| M3 drops 0.6-2 m (backdrop) | **1,680** invert to invert; 1,655 above the crown-matched level | G203 p30: backdrop over 600 mm invert drop, max 2 m |
+| M3 drops over 2 m (vortex shaft) | **1,298**; 1,286 above crown level; largest 12.99 m | shallow branches into deep mains |
+| M4 pipe longer than Table 12 spacing | **1,011 pipes**; median 106 m, largest 410.7 m (P2-P1486, DN200) | most are the modeller's ~100 m pipes a few metres long |
+| M5 bend inside a conduit | over 30 deg: **719**; over 45 deg: 536 (spikes under 0.5 m removed) | each needs a manhole at the vertex |
+| M6 size smaller downstream | 0 | |
+
+## Engine facts (where each issue comes from)
+
+- Design: `py/final_design.py` (flows, sizes at Table 11 gradients); inverts re-laid by `py/split_deep_subnetworks.py`
+  `relay()`: upstream invert = min(lowest arriving invert, crown match, cover limit at BOTH ends with the Table 11
+  gradient) -> the downstream-end cover drives the upstream end down on falling ground (M2).
+- Layout (pipes, manholes, ground) = the modeller's R4 model; the engine never moved or added a manhole (M4, M5).
+- SewerGEMS inputs: `py/final_sg_inputs.py` -> bridge `lib/FinalBuild.cs` (manhole invert = lowest invert, M1 to verify
+  in the saved models themselves, `.stsw.sqlite` read directly).
+
+## Progress log
+
+| Date | What | Result |
+|---|---|---|
+| 2026-12-24 | W22 created; register written | - |
