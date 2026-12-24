@@ -1,0 +1,74 @@
+{
+ "tag": "SC1-2051",
+ "condition": "steepened up to 0.75 %, split",
+ "limit_pc": 0.75,
+ "km_total": 1497.16,
+ "km_dn200": 1353.1088,
+ "km_big": 144.0512,
+ "km_big_under075": 4.447000000000001,
+ "km_dn200_under075": 1351.7601000000002,
+ "n_steepened": 1642,
+ "km_steepened": 125.77119999999998,
+ "n_runs_steepened": 231,
+ "km_by_band": {
+  "up to 0.30 %": 55.868,
+  "0.30 to 0.50 %": 48.0196,
+  "0.50 to 0.75 %": 21.1014,
+  "0.75 to 1.00 %": 0.4063
+ },
+ "n_over3": 0,
+ "v2056_max": 2.327,
+ "v2031_max": 2.113,
+ "stations": 23,
+ "stations_existing": 18,
+ "stations_new": 5,
+ "joined": 5,
+ "stations_design": 23,
+ "outfalls_over12": [
+  {
+   "name": "O11",
+   "depth_m": 12.41
+  },
+  {
+   "name": "O12",
+   "depth_m": 14.66
+  },
+  {
+   "name": "O14",
+   "depth_m": 12.71
+  },
+  {
+   "name": "O3-P1446_m4",
+   "depth_m": 14.14
+  },
+  {
+   "name": "O9-M763",
+   "depth_m": 13.6
+  },
+  {
+   "name": "O9-M89",
+   "depth_m": 13.73
+  }
+ ],
+ "mh_over12": 343,
+ "mh_deepest": 15.906594441790958,
+ "mh_over12_design": 341,
+ "mh_deepest_design": 21.857519300309264,
+ "mh_over12_steepened_no_cut": 481,
+ "mh_deepest_steepened_no_cut": 27.624916569858044,
+ "km_pipes_over12": 28.446900000000003,
+ "relay_check_p99_m": 685.7105333766983,
+ "relay_check_max_m": 698.3451095423957,
+ "engineer_stations": {
+  "O3": [
+   "O3-P1446_m4"
+  ],
+  "O9": [
+   "O9-M166",
+   "O9-M72",
+   "O9-M763",
+   "O9-M89"
+  ],
+  "O12": []
+ }
+}

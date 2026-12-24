@@ -1,0 +1,6 @@
+round,station,receiver,depth_station,depth_receiver_before,subnetwork,kind,depth_station_final,rising_main_m,pipe,size,flow_2056_ls,x,y
+0,O3-P1446_m4,O3-M1440,14.14,14.92,O3,new station,14.14,96.56,O3-P1441,DN250,16.46,450196.71,2573975.85
+0,O9-M166,O9-M165,11.96,12.59,O9,new station,11.96,90.22,O9-P166,DN250,19.48,452830.63,2566544.63
+0,O9-M72,O9-M71,18.58,18.88,O9,new station,11.98,96.75,O9-P73,DN280,20.40,456701.59,2570366.26
+0,O9-M763,O9-M762,13.60,13.81,O9,new station,13.60,91.60,O9-P763_1,DN200,7.87,457369.31,2569079.29
+0,O9-M89,O9-M88,13.73,14.31,O9,new station,13.73,95.12,O9-P89,DN200,5.89,457903.22,2570224.74

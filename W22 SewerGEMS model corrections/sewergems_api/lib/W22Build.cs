@@ -56,6 +56,8 @@ public static class W22Build
         return n;
     }
 
+    public static int CopyInputsPublic(object src, object dst, TextWriter log) { return CopyInputs(src, dst, null, log, false); }
+
     // the other inputs (final_sg_inputs.py) rewritten from file ids to model ids into dir\mapped
     public static string Remap(string dir, Dictionary<int, int> map, TextWriter log)
     {
