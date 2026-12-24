@@ -32,7 +32,27 @@ every decision and every rule for the corrected models. Add to it; do not start 
 | M11 | 2026-12-24 | **Naming correct for every element**: pipes, manholes, lifts, pumping stations and STPs, consistent with the issued report (STP-1, STP-2, STP-3; pumps P#, lifts P#L#, as the W18 naming) and re-done after new manholes are added (M4, M5); no internal labels in anything the client receives. | to do |
 | M12 | 2026-12-24 | **The client checks hydraulics the way SewerGEMS shows them.** Deliver Excel tables for ALL pipes and ALL manholes with SewerGEMS-style headers and units: label, start/stop node, length, size, material, Manning/CW roughness, invert start/stop, slope, flow, capacity (full), d/D, depth of flow, velocity, cover start/stop; manhole label, ground, invert, depth, structure type (drop/backdrop), incoming/outgoing inverts, flow. Every row must be defensible: no d/D over limit, no velocity over 3 m/s, no unexplained drop, no manhole invert mismatch, cover >= minimum. Self-check the tables before they leave. | to do |
 | M3b | 2026-12-24 | **Deep drops: decision pending.** Engineer asks whether the re-design is worth it or the client should comment first. Advice given: fix the clear defects first (orientation, naming, spacing, bends, falling-ground cover, station re-cut, client tables), re-measure the drops (shallower mains remove some), then send with a drop schedule (backdrop <= 2 m / vortex > 2 m, counts and indicative cost) for the client's comment before any network-wide drop re-design. | open |
+| M3c | 2026-12-24 | **Engineer: fix the clear defects first, send later with a drop schedule** (go-ahead for the engine changes on SC1-2056 in W22). | agreed |
 | M13 | 2026-12-24 | The fixes change depths, drops and possibly stations, so the corrected models will not match the issued report's lengths, depths, stations and BOQ: the handover needs a covering note or a report revision (engineer to decide). | open |
+
+## Notes behind the deep-drop decision (2026-12-24, engineer asked to keep them)
+
+- **Vortex drop shaft:** a vertical shaft where the flow enters tangentially and spirals down the wall around an air
+  core, dissipating its energy without scouring the shaft or the benching. G203 p30 requires one where a drop exceeds
+  2 m; up to 2 m an external **backdrop** (vertical drop pipe outside the manhole) suffices, and a drop over 0.6 m needs
+  one. A vortex shaft costs several times a backdrop and needs ventilation and maintenance access.
+- **Why not re-design the network for every drop now:** many of the ~1,300 drops over 2 m are shallow streets joining
+  a main that is deep only because it was laid flat on falling ground; re-laying at minimum cover (M2) removes part of
+  them by itself. Many of the rest become one or two backdrops of 2 m or less on the branch's last manholes, cheap and
+  with no layout change. What remains (vortex shafts vs reshaping the network) is a cost choice for the client.
+- **Why not send the models as they are:** the client would find, in the tables he checks, defects we already know
+  and that break NWS's own rules (pipes stored against the flow, spacing over Table 12, bends without a manhole, pipes
+  too deep on falling ground). His comments would be on our errors, not his choices, and the second review would land
+  on a model he has already judged wrong.
+- **What goes to the client for comment:** the corrected models plus a **drop schedule**: one row per manhole with a
+  drop over 0.6 m (manhole, coordinates, ground, incoming pipe and invert, outgoing invert, drop height, manhole depth,
+  proposed structure: none / backdrop <= 2 m / stepped backdrops / vortex shaft, indicative cost), a summary by class
+  with total cost, and a map; plus the cost of avoiding the shafts. He chooses; then the network-wide drop work.
 
 ## Audit of the delivered SC1-2056 model (2026-12-24, `py/audit_model.py`, read from the .stsw.sqlite, design scenario)
 
