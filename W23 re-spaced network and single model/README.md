@@ -1,6 +1,6 @@
 # W23: re-spaced network and the single SewerGEMS file (started 2026-12-24)
 
-**Live folder for the 12 corrected concept models (SC1-SC4 x 2051/2056/2061).** Decisions, findings and rules: the one
+**Superseded on 2026-12-25 by `W24 round gradients 0.01pc/` (R3); kept as the record of R1 and R2. The 12 corrected concept models (SC1-SC4 x 2051/2056/2061).** Decisions, findings and rules: the one
 register `_BRAIN/MODEL_FIXES_12_MODELS.md` (M24-M29 are this folder's). W22 is the record of SC1-2056 R3.
 
 ## Run it again
@@ -30,7 +30,7 @@ diameters (M28). Made from the first file, in this order: jobs `118` (stored dia
 (every Excel cell against the SewerGEMS text), and job `121` (copy to the share, delivered file read again). `w22_client_tables.py`
 still runs first: it gives the design checks that SewerGEMS does not report. After a new build (109), run 118 before the analyses.
 
-## R2, the live file (same day)
+## R2 (same day, replaced by W24's R3)
 
 `IBRI_Concept_SC1-SC4_R2.stsw`, share folder `18 IBRI single model SC1-SC4 R2`. R1 plus two changes (M29): the sewers laid out but not designed
 carry that note, and SewerGEMS's tractive stress check is off. Jobs `123` (edit), `124` (24 analyses), `125` (tables), `126` (copy to the share),
