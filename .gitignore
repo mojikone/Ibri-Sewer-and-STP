@@ -82,3 +82,15 @@ W18 NWS scenarios 2056-2071/deliverables/
 
 # W18 design drawings (4 x 6 MB DWG + 24 MB DXF): rebuilt by py/final_dwg.py, shipped in the package
 W18 NWS scenarios 2056-2071/report_final/deliverables/dwg/
+# W22 engine outputs: rebuilt in minutes by py/w22_run_case.py, final_naming.py, final_sg_inputs.py, w22_sg_inputs.py
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/exports/
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/bridge_format/
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/sewergems/inputs/
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/inputs/
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/inputs_w22/*.csv
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/*.gpkg
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/split/*.csv
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/named/*.csv
+W22 SewerGEMS model corrections/results/final_0.75pc_SC1-SC4/**/chain.log
+W22 SewerGEMS model corrections/results/lift_position_test/*.csv
+W22 SewerGEMS model corrections/results/loads/w22_plot_manhole_check.csv
