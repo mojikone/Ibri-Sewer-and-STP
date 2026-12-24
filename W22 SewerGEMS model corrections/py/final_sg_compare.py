@@ -6,7 +6,7 @@ import os, sys
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); W18 = os.path.dirname(HERE)
 CASE = sys.argv[1]; R = os.path.join(W18, "results", "final_0.75pc_SC1-SC4", CASE)
-SG = rf"D:\VBOX\bridge\out\w22\{CASE}"
+SG = rf"D:\VBOX\bridge\out\w22\{CASE}" + (("\\" + sys.argv[2]) if len(sys.argv) > 2 else "")   # W22: model revision sub-folder (R3 ...)
 own = pd.read_csv(os.path.join(R, "named", "links.csv")).set_index("new")
 q_own = pd.read_csv(os.path.join(R, "exports", f"conduits_{CASE}a.csv")).set_index("label").flow_m3d
 own["q_own"] = own.old.map(q_own)

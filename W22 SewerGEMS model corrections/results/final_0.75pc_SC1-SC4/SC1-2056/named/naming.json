@@ -4,9 +4,9 @@
  "lifts": 9,
  "plant_inlets": 1,
  "stations": [
-  "P1 (O1, plant inlet, 10.19 m, 987.7 L/s, type 3)",
+  "P1 (O1, plant inlet, 10.19 m, 919.7 L/s, type 3)",
   "P1L1 (O3-P1446_m4, lift, 11.98 m, 19.1 L/s, type 1)",
-  "P2 (O4, pump, 6.84 m, 166.5 L/s, type 2)",
+  "P2 (O4, pump, 6.85 m, 147.1 L/s, type 2)",
   "P3 (O8, pump, 9.22 m, 13.5 L/s, type 1)",
   "P4 (O9, pump, 10.98 m, 127.0 L/s, type 2)",
   "P4L1 (O10, lift, 11.57 m, 31.1 L/s, type 1)",

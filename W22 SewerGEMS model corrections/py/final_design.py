@@ -11,7 +11,7 @@ other outfall pumps to (py/routing.py). Writes, in SewerGEMS's export format so 
 unchanged, results/final_0.75pc_SC1-SC4/<SC>-<year>/exports/: conduits_<tag>a.csv (design year), conduits_<tag>-at-2031
 .csv and -at-2036.csv (the check years, velocity at normal depth), manholes_<tag>a.csv, transfers_<tag>.csv.
 Usage: python final_design.py SC2 2056"""
-import sys, os, math, shutil, json
+import sys, os, math, shutil, json, collections
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); W18 = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -112,18 +112,51 @@ if "--lifts" in sys.argv:
 LIFT_TR = {}                                             # year -> [(station label, receiver id, m3/d)]
 
 
+# W22 (engineer 2026-12-24, M23): a subnetwork joined by GRAVITY (the last split's join sewers) feeds its receiver as a
+# pipe: its average flow, length and incoming transfers carry on and are peaked with the receiver's (Merrimack on the
+# whole population upstream, as SewerGEMS does), instead of its own peak being added as a transfer
+JOIN = []
+_pj = os.path.join(ROOT, TAG, "split", f"pipes_{TAG}.csv")
+if os.path.exists(_pj):
+    _j = pd.read_csv(_pj); _j = _j[_j.kind == "join"]
+    JOIN = [(int(r.up_id), int(r.dn_id), float(r.length_m), str(r.sub)) for r in _j.itertuples()]
+JSRC = {s for _, _, _, s in JOIN}
+if JOIN:                                                 # join sewers as virtual links in the flow order
+    _up = list(d.UP) + [u for u, _, _, _ in JOIN]; _dn = list(d.DN) + [v for _, v, _, _ in JOIN]
+    into = collections.defaultdict(list)
+    for k, n in enumerate(_dn): into[n].append(k)
+    lead = collections.defaultdict(list)
+    for k, u in enumerate(_up): lead[u].append(k)
+    pending = collections.Counter(_dn); order = []
+    stack = [k for k, u in enumerate(_up) if u not in pending]
+    while stack:
+        k = stack.pop(); order.append(k); n = _dn[k]
+        pending[n] -= 1
+        if pending[n] == 0: stack.extend(lead.get(n, []))
+    assert len(order) == len(_up), "join links make a loop"
+    for y in TR:                                         # the joined subnetworks' peaks no longer added
+        TR[y] = {}
+        rows, _ = transfers(NAME, y)
+        for year, s_, mh, r, q_ in rows:
+            if s_ not in JSRC: TR[y][new2id[mh]] = TR[y].get(new2id[mh], 0.0) + q_
+NJ = len(d)
+UPk = lambda k: d.at[k, "UP"] if k < NJ else JOIN[k - NJ][0]
+DNk = lambda k: d.at[k, "DN"] if k < NJ else JOIN[k - NJ][1]
+LENk = lambda k: d.at[k, "length_m"] if k < NJ else JOIN[k - NJ][2]
+
+
 def flows(year):
     base = loads[f"Q_{year}"].to_dict(); tr = dict(TR[year]); cb, cl, ct, q = {}, {}, {}, {}
     LIFT_TR[year] = []
     for k in order:
-        u = d.at[k, "UP"]; ks = [j for j in into.get(u, []) if j not in CUT]
+        u = UPk(k); ks = [j for j in into.get(u, []) if j not in CUT]
         cb[k] = base.get(u, 0.0) + sum(cb[j] for j in ks)
-        cl[k] = d.at[k, "length_m"] + sum(cl[j] for j in ks)
+        cl[k] = LENk(k) + sum(cl[j] for j in ks)
         ct[k] = tr.get(u, 0.0) + sum(ct[j] for j in ks)
         q[k] = cb[k] * pf(cb[k] / 86.4) + cl[k] / 1000 * INF + ct[k]
         if k in CUT:                                     # the lift's peak lands on the next manhole
-            dn = d.at[k, "DN"]; tr[dn] = tr.get(dn, 0.0) + q[k]; LIFT_TR[year].append((d.at[k, "label"], int(dn), q[k]))
-    return pd.Series(q).sort_index()
+            dn = DNk(k); tr[dn] = tr.get(dn, 0.0) + q[k]; LIFT_TR[year].append((d.at[k, "label"], int(dn), q[k]))
+    return pd.Series({k: v for k, v in q.items() if k < NJ}).sort_index()
 
 
 Q = {y: flows(y) / 86400.0 for y in [YEAR] + CHECKS}
