@@ -9,7 +9,8 @@ rules in the one register, `_BRAIN/MODEL_FIXES_12_MODELS.md` (M30 and M31 are th
 
 ## The live file
 
-`IBRI_Concept_SC1-SC4_R3.stsw`, share folder `19 IBRI single model SC1-SC4 R3`, with the results of its 24 analyses, 12 workbooks in
+`IBRI_Concept_SC1-SC4_R4.stsw`, share folder `20 IBRI single model SC1-SC4 R4`: R3 with the pipe material HDPE instead of Concrete (2026-12-27, M32), nothing else
+changed. R3 is `IBRI_Concept_SC1-SC4_R3.stsw`, share folder `19 IBRI single model SC1-SC4 R3` (superseded), with the results of its 24 analyses, 12 workbooks in
 `Hydraulic tables` and the SC1-2056 KMZ. It is W23's R2 with new levels; loads, scenarios, notes and units are R2's.
 
 ## Run it again
@@ -26,6 +27,7 @@ rules in the one register, `_BRAIN/MODEL_FIXES_12_MODELS.md` (M30 and M31 are th
 | 8 | `py/check_tables.py`, `py/excel_check.ps1` | every cell against the SewerGEMS text; the same through Excel itself, with the formulas recalculated |
 | 9 | bridge job `131_w24_copy_out_r3.ps1` | copy to the share (hash-checked), delivered file opened and exported again |
 | 10 | `py/load_in_design_app.py <case>` | the case read from the delivered file for the sewer design app (sewer.omanfp.com), with SewerGEMS's own flows, velocities and depths beside every pipe; then opened from the signed-in page. SC1-2056 loaded 2026-12-27 |
+| 11 | bridge jobs `141_w24_material_r4.ps1`, `142_w24_copy_out_r4.ps1`; `py/compare_databases.py <old> <new>` | R4: the material text, then the copy to the share; every table of the two databases compared (about 10 s) |
 
 Jobs 127, 127b and 128b are read-only trials of the outfall and not-designed tables on R2. The layout step (`py/layout_fix.py`) was not run
 again: `inputs_w22/` is W23's. Engine outputs are not in git; step 1 rebuilds them.
