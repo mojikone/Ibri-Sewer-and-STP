@@ -1,6 +1,8 @@
 # What is current, and what is not — checked 2026-09-14
 
-**2026-12-29 (latest): `W25 deliverable package/OUTPUT/` is the package for meetings (local folder). Fixed list and rules: `_SETUP/DELIVERABLE_PACKAGE.md`. The report in it is the first issue of 3 December 2026. No design change: the live model stays R4, next line.**
+**2026-12-29 (latest): `W26 QGIS maps and guideline comparison/OUTPUT/` is the live package (local folder); W25's is superseded. New in it: the QGIS project in two main groups (48 report maps, all layers) with 16 new views, and the client note comparing the Haya and Nama guidelines. No design change: the live model stays R4.**
+
+**2026-12-29 (superseded by the line above): `W25 deliverable package/OUTPUT/` is the package for meetings (local folder). Fixed list and rules: `_SETUP/DELIVERABLE_PACKAGE.md`. The report in it is the first issue of 3 December 2026. No design change: the live model stays R4, next line.**
 
 **2026-12-27: the live model file is `IBRI_Concept_SC1-SC4_R4.stsw`, share folder `20 IBRI single model SC1-SC4 R4/`: R3 with the pipe material shown as HDPE instead of Concrete (M32), nothing else changed; same 12 workbooks and KMZ. Folders 16 to 19 are superseded.** The design is W24, next line.
 

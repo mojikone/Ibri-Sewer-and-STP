@@ -1,5 +1,7 @@
 # W25: the deliverable package (2026-12-29)
 
+**Superseded the same day by `W26 QGIS maps and guideline comparison/`; kept as the record.**
+
 **`OUTPUT/` is the complete package for meetings.** What it must hold, and the rules: `_SETUP/DELIVERABLE_PACKAGE.md` (the standing list, reused every time).
 Network: the 12 designs of the live SewerGEMS model R4 (W24). Report, maps in the report, BOQ and financial comparison: as issued.
 `OUTPUT/`, `work/` and `docs/` stay on this PC, not in git (client data, standards, report text). Notes for the engineer on the issued cost tables: `docs/NOTES_FOR_THE_ENGINEER.md`.
