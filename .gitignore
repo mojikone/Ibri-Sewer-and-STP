@@ -113,3 +113,8 @@ W22 SewerGEMS model corrections/results/loads/w22_plot_manhole_check.csv
 /W24 round gradients 0.01pc/results/loads/
 /W24 round gradients 0.01pc/results/rising_mains.gpkg
 /W24 round gradients 0.01pc/data/
+
+# W25: the deliverable package itself, its scratch and the notes on issued documents stay local
+/W25 deliverable package/OUTPUT/
+/W25 deliverable package/work/
+/W25 deliverable package/docs/

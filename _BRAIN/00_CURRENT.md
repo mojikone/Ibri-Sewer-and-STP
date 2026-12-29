@@ -1,6 +1,8 @@
 # What is current, and what is not — checked 2026-09-14
 
-**2026-12-27 (latest): the live model file is `IBRI_Concept_SC1-SC4_R4.stsw`, share folder `20 IBRI single model SC1-SC4 R4/`: R3 with the pipe material shown as HDPE instead of Concrete (M32), nothing else changed; same 12 workbooks and KMZ. Folders 16 to 19 are superseded.** The design is W24, next line.
+**2026-12-29 (latest): `W25 deliverable package/OUTPUT/` is the package for meetings (local folder). Fixed list and rules: `_SETUP/DELIVERABLE_PACKAGE.md`. No design change: the live model stays R4, next line.**
+
+**2026-12-27: the live model file is `IBRI_Concept_SC1-SC4_R4.stsw`, share folder `20 IBRI single model SC1-SC4 R4/`: R3 with the pipe material shown as HDPE instead of Concrete (M32), nothing else changed; same 12 workbooks and KMZ. Folders 16 to 19 are superseded.** The design is W24, next line.
 
 **2026-12-25: W24 (`W24 round gradients 0.01pc/`) is live for the 12 corrected concept models: W23's designs with every gradient a whole step of 0.01 % (M30) and workbooks that hold SewerGEMS values only (M31). The model was issued as `IBRI_Concept_SC1-SC4_R3.stsw` (now R4) on the model share, `19 IBRI single model SC1-SC4 R3/`, with 12 workbooks and the SC1-2056 KMZ, all checks passed 2026-12-25, awaiting the engineer's review. Folders 16, 17 and 18 are superseded.** SC1-2056 is also open on sewer.omanfp.com (2026-12-27).
 
