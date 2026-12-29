@@ -122,6 +122,7 @@ bs = root.addGroup("Boundary and settlements"); B = L / "1 Boundary and settleme
 l = vec(B, "Study_area", "Study area boundary"); l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"style": "no", "outline_color": "#c92a2a", "outline_width": "0.8", "outline_style": "dash dot"}))); add(bs, l, "bnd")
 for lay, t, c, k, on in (("Modified_settlements", "Settlements, modified boundaries", "#495057", "set mod", True), ("Original_settlements", "Settlements, original boundaries", "#e8590c", "set org", False)):
     l = vec(B, lay, t); l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"style": "no", "outline_color": c, "outline_width": "0.35"}))); labels(l, '"Settlement"', "round(clamp(7.5, 8*120000/@map_scale, 13),1)", c, True, place=Qgis.LabelPlacement.Horizontal, priority="4"); l.setDisplayExpression('"Settlement"'); add(bs, l, k, on)
+    if lay == "Original_settlements": l.setFieldAlias(l.fields().indexOf("Population_2026"), "Population 2026 (as received)")
 
 ip = root.addGroup("Identified projects"); I = L / "8 Identified projects.gpkg"
 for lay, t, k in (("Planned_resort", "Planned resort", "ip r"), ("Project_sites", "Identified project sites", "ip")):

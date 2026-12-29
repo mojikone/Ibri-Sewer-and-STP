@@ -8,7 +8,7 @@ Network: the 12 designs of the live SewerGEMS model R4 (W24). Report, maps in th
 
 | Step | Script | Makes |
 |---|---|---|
-| 1 | `collect.py` | reports, presentations, standards, papers (copies; every source is only read). The note's PDF is printed from Word |
+| 1 | `collect.py` | reports (first issue, 3 December 2026), presentations, standards, papers (copies; every source is only read). The note's PDF is printed from Word |
 | 2 | `build_network.py` | sewers, manholes, stations, force mains of the 12 designs, from the tables SewerGEMS shows (`tables.py`) |
 | 3 | `build_base.py settle plots roads assets te projects` | the other layers; settlement values read from the report's own tables (`report_tables.py`) |
 | 4 | `q.ps1 build_project.py` | the QGIS project: 81 layers, 17 views |

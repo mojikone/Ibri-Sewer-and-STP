@@ -23,7 +23,7 @@ He copies it to the server himself: **W: is read-only for us.** First package an
 - **Only needed columns, plain names.** No internal field, script name, folder tag, revision tag, "old", "copy", "(1)". No empty column.
 - **One set of values.** QGIS, KMZ, DWG and Excel are all built from the tables SewerGEMS shows. Settlement population and flow, plant numbers and flood colours are the report's.
 - **Say "property", never "dwelling".** The second plant of SC3 and SC4 is **STP-3** (the received GIS files call it STP-5).
-- **Paths inside the package stay within 122 characters**, or files will not copy into the deep server folders.
+- **Paths inside the package stay within 110 characters.** The `temp` folder on the server is 108 long and Windows stops at 259, so the package folder there may have a name of up to 39 characters.
 - The report, its maps, the BOQ and the financial comparison stay as issued unless he asks for a new issue. No sheet comparing versions.
 - Look at every map and at the QGIS views as pictures. Read the DWG back from AutoCAD.
 

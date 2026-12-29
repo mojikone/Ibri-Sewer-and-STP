@@ -1,13 +1,13 @@
 """Copy the issued documents, the standards and the papers into OUTPUT, read-only on every source. python collect.py [reports nama haya papers]
-Paths inside OUTPUT stay within 122 characters, so the package still opens and copies from a deep folder on the server."""
+Paths inside OUTPUT stay within 110 characters, so the package still opens and copies from a deep folder on the server."""
 import os, re, shutil, sys
 from concurrent.futures import ThreadPoolExecutor
-W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(W, "OUTPUT"); X = "\\\\?\\"; LIM = 122; REPO = os.path.dirname(W)
+W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(W, "OUTPUT"); X = "\\\\?\\"; LIM = 110
 SRV = r"W:\2621 Design and Supervision for STP, Sewer & TE Networks System in Ibri_NAMA"; STD = r"W:\0000 DESIGN STANDARDS"; HYD = SRV + r"\06-WORKING\04-Hydraulic"
-P21 = os.path.join(REPO, "W21 self-cleansing and depth-controlled design", "deliverables", "Ibri_Meeting_Package_2026-12-20", "02 Concept design report"); NOTE = HYD + r"\temp\9 Self cleansing technical note"; NCSI = HYD + r"\4_Study Design Manual\NCSI"; GIS = SRV + r"\09-RECEIVED\1. NAMA\2026 09  22 - GIS"
-FILES = {"reports": [(P21 + r"\IBRI WW Concept Design Report.docx", r"2 Reports\Ibri Concept Design Report.docx"), (P21 + r"\IBRI WW Concept Design Report.pdf", r"2 Reports\Ibri Concept Design Report.pdf"),
+ISS = SRV + r"\04-DOCUMENTS\06-Design Reports\2. Concept\#First Issue - 03 12 2026"; DECK = SRV + r"\07-DRAWINGS\07-Presentations\Progress Meetings\DEC 2026"; NOTE = HYD + r"\temp\9 Self cleansing technical note"; NCSI = HYD + r"\4_Study Design Manual\NCSI"; GIS = SRV + r"\09-RECEIVED\1. NAMA\2026 09  22 - GIS"
+FILES = {"reports": [(ISS + r"\IBRI WW Concept Design Report.docx", r"2 Reports\Ibri Concept Design Report.docx"), (ISS + r"\IBRI WW Concept Design Report.pdf", r"2 Reports\Ibri Concept Design Report.pdf"),
                      (NOTE + r"\Ibri_Technical_Note_1Pa (1).docx", r"2 Reports\Technical Note, Self-cleansing at 1 Pa.docx"),      # its PDF is printed from Word
-                     (P21 + r"\Presentations\2621_Ibri Concept Design Workshop.pptx", r"3 Presentations\Concept Design Workshop.pptx"), (P21 + r"\Presentations\2621_Ibri Concept Milestone_NWS_Rev00.pptx", r"3 Presentations\Concept Design Milestone.pptx"),
+                     (DECK + r"\2621_Ibri Concept Design Workshop.pptx", r"3 Presentations\Concept Design Workshop.pptx"), (DECK + r"\2621_Ibri Concept Milestone_NWS_Rev00.pptx", r"3 Presentations\Concept Design Milestone.pptx"),
                      (NOTE + r"\Ibri_SC1_1Pa (1).pptx", r"3 Presentations\Self-cleansing at 1 Pa, SC1.pptx")],
          "papers": [(os.path.join(W, "work", "src", "mara.pdf"), r"10 Technical references\1 Self-cleansing\Mara, Sleigh and Tayler 2001, PC-based Simplified Sewer Design.pdf")]
                    + [(f, r"10 Technical references\2 Population statistics" + "\\" + n) for f, n in ((NCSI + r"\bar_Population Projections 2021 2040_80ac85b9-4c2e-48f9-9c32-d8e1b48a5738.pdf", "NCSI, Population projections 2020 to 2040.pdf"),
@@ -19,6 +19,8 @@ TREE = {"nama": [(STD + r"\NAMA Water\IES", r"9 Standards\Nama", [("01 Design Gu
                                                                                                                       ("Part 07a OBC&HW SCADA", "5 SCADA and OBC ducts"), ("Standard Details DWG", "6 Standard details")])]}
 SKIP = re.compile(r"(^Thumbs\.db|^~|^\.log|\.dwl2?|\.bak|\.lock|^Part 01 DESIGN MANUALS\.zip)$|^~|\.gdb\\|^06 AM-SPC-002|^03 AM-SPC-004 GIS|^AM-SPC-004 Rev", re.I)      # temporary files and second copies of the same document
 SHORT = [(r"PROCESS DRAWING[- ]*", ""), (r"SEWERAGE DRAWING[- ]*", "SEWERAGE "), (r"INDICATIVE ", ""), (r"TYPICAL ", ""), (r" SYSTEM(?=\.)", ""), (r"PROCESS FLOW DIAGRAM", "PFD"), (r"PROGRAMMABLE LOGIC CONTROLLERS and Human Machine Interface", "PLC and HMI")]
+
+TOP = {"valves & accessories": "Valves", "civil works": "Civil", "metal works": "Metal", "ica & ot": "ICA and OT", "instrumentation": "Instruments"}
 
 
 def fit(folder, name):
@@ -41,7 +43,7 @@ def jobs(k):
         for s, n in subs:
             r = os.path.join(root, s); assert os.path.isdir(r), r
             for d, _, F in os.walk(X + r):
-                rel = os.path.relpath(d, X + r); o = os.path.normpath(os.path.join(dst, n, re.sub(r"^\d\d[- ]+PAM-\w+-(\dxx)[- ]*(.*)$", lambda m: f"{m[1]} {m[2].capitalize().replace("Ica & ot", "ICA and OT")}", rel)))
+                rel = os.path.relpath(d, X + r); o = os.path.normpath(os.path.join(dst, n, re.sub(r"^\d\d[- ]+PAM-\w+-(\dxx)[- ]*(.*)$", lambda m: f"{m[1]} {TOP.get(m[2].lower(), m[2].capitalize())}", rel)))
                 for f in F:
                     if not SKIP.search(f) and ".gdb" not in rel: yield os.path.join(d, f)[len(X):], os.path.join(o, fit(o, f))
     if k == "haya": yield STD + r"\Haya Standard Protection for Roadway Crossings.pdf", r"9 Standards\Haya\7 Protection for roadway crossings.pdf"

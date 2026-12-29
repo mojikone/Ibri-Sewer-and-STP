@@ -37,9 +37,9 @@ def name(n, t):
 
 MAPS = re.compile(r"^(1-(1|2|4|8|9|10|11|12)|2-(4|5|7)|4-3|5-(1|2)|6-1|7-1)$"); NOT = re.compile("Schematic|Comparison|Pilot")
 if __name__ == "__main__":
-    F, I = captions(), images(); assert len(F) == len(I) == 80, (len(F), len(I)); key = lambda s: re.sub(r"[^a-z0-9]", "", s.lower()); shutil.rmtree(os.path.dirname(OUT) + "/Report maps", ignore_errors=True); shutil.rmtree(os.path.dirname(OUT) + "/Report figures and charts", ignore_errors=True); pdf = fitz.open(os.path.join(W, "work", "src", "report.pdf")); small = []
+    F, I = captions(), images(); assert len(F) == len(I) == 80, (len(F), len(I)); key = lambda s: re.sub(r"[^a-z0-9]", "", s.lower()); shutil.rmtree(os.path.dirname(OUT) + "/Report maps", ignore_errors=True); shutil.rmtree(os.path.dirname(OUT) + "/Report figures", ignore_errors=True); pdf = fitz.open(os.path.join(W, "work", "src", "report.pdf")); small = []
     for (n, t, pg), (c, P) in zip(F, I):
-        assert key(t)[:40] in key(c), (t, c); m = bool(MAPS.match(n) or (n.startswith("7-") and re.search("Layout|Self Cleansing", t))); d = os.path.join(os.path.dirname(OUT), "Report maps" if m else "Report figures and charts"); os.makedirs(d, exist_ok=True); f = os.path.join(d, name(n, t))
+        assert key(t)[:40] in key(c), (t, c); m = bool(MAPS.match(n) or (n.startswith("7-") and re.search("Layout|Self Cleansing", t))); d = os.path.join(os.path.dirname(OUT), "Report maps" if m else "Report figures"); os.makedirs(d, exist_ok=True); f = os.path.join(d, name(n, t))
         P = [q for q in P if q[0] != "chart"]
         if not P:      # native chart: taken from the page of the PDF
             p = pdf[pg]; y = p.search_for("Figure " + n)[0].y0; r = [x for x in p.get_drawings() if x["rect"].y1 < y]; box = fitz.Rect(60, min(x["rect"].y0 for x in r if x["rect"].height > 5 and x["rect"].y0 > 90), p.rect.width - 60, y - 2); p.get_pixmap(dpi=300, clip=box).save(f + ".png"); print("from the page:", n, box); continue

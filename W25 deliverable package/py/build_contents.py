@@ -1,7 +1,7 @@
 """The one-page list of what the package holds -> OUTPUT/0 Contents.pdf"""
 import os, fitz
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(W, "OUTPUT")
-R = [("1 QGIS", "One project, <b>Ibri sewer project.qgz</b>. Open it and choose a ready view under View &gt; Map Themes (17 views).<br/>Study area, settlements (original and modified boundaries), land use plots with population and wastewater flow, electricity meters, roads, streams and catchments, flood hazard (10 to 500 years), terrain, existing networks, treatment plants and treated effluent, identified projects, and the sewer network of SC1 to SC4 for 2051, 2056 and 2061."),
+R = [("1 QGIS", "One project, <b>Ibri sewer project.qgz</b>. Open it and choose one of the 17 ready views with the eye button above the layer list.<br/>Study area, settlements (original and modified boundaries), land use plots with population and wastewater flow, electricity meters, roads, streams and catchments, flood hazard (10 to 500 years), terrain, existing networks, treatment plants and treated effluent, identified projects, and the sewer network of SC1 to SC4 for 2051, 2056 and 2061."),
      ("2 Reports", "Concept Design Report and Technical Note on self-cleansing at 1 Pa, Word and PDF."), ("3 Presentations", "Concept Design Workshop, Concept Design Milestone, Self-cleansing at 1 Pa (SC1)."),
      ("4 SewerGEMS model", "One model with the 12 designs, SC1 to SC4 for 2051, 2056 and 2061, each with its 2031 flow. Keep all files of this folder together."),
      ("5 KMZ", "Sewer network of SC1 to SC4, design year 2056, for Google Earth."), ("6 DWG", "Sewer network of SC1 to SC4, design year 2056, with flow arrows. UTM zone 40N, metres."),
