@@ -118,3 +118,10 @@ W22 SewerGEMS model corrections/results/loads/w22_plot_manhole_check.csv
 /W25 deliverable package/OUTPUT/
 /W25 deliverable package/work/
 /W25 deliverable package/docs/
+
+# W26: the deliverable package itself, its scratch and the notes for the engineer stay local
+/W26 QGIS maps and guideline comparison/OUTPUT/
+/W26 QGIS maps and guideline comparison/work/
+/W26 QGIS maps and guideline comparison/docs/
+/W26 QGIS maps and guideline comparison/py/build_comparison.py
+/W26 QGIS maps and guideline comparison/py/guideline_facts.py
