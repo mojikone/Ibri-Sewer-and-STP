@@ -1,6 +1,7 @@
 # W26: QGIS map groups and the Haya and Nama comparison (2026-12-29)
 
-**`OUTPUT/` is the live deliverable package** (681 files, 2.8 GB, on this PC only). It is W25's package plus the changes below; W25 stays as it was.
+**`OUTPUT/` is the live deliverable package** (683 files, 2.8 GB). It is W25's package plus the changes below; W25 stays as it was.
+Server copy of 2026-12-30: `06-WORKING/04-Hydraulic/temp/11 IBRI Concept Design Files`, 683 files compared by content.
 What a package must hold: `_SETUP/DELIVERABLE_PACKAGE.md`. No design change: the network is the SewerGEMS model R4 (W24).
 
 ## What is new against W25
@@ -10,6 +11,7 @@ What a package must hold: `_SETUP/DELIVERABLE_PACKAGE.md`. No design change: the
 | QGIS project in two main groups: **Report maps** (48 subgroups, one per map of the report) and **All layers** | `OUTPUT/1 QGIS/` |
 | New views 05–20: network by pumping station, self-cleansing at the 2031 peak, pipe depth, average flow per plot in 2031, 2051, 2056 and 2061 | same |
 | Client note comparing the Haya manual (2016) and PAM-GUD-201 / 203 (2026), Word and PDF | `OUTPUT/2 Reports/` |
+| Design Basis Report R0 as submitted in September 2026, unaltered (from `W16/report_basis/R0/`). Its population and flows are the September basis, superseded by the concept report | `OUTPUT/2 Reports/` |
 | Tractive force workbook: the property count is rounded up | `OUTPUT/7 Excel/` |
 | Notes for the engineer | `docs/` (not in git, not in the package) |
 
