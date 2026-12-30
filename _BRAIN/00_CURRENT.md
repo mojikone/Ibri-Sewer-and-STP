@@ -1,6 +1,6 @@
 # What is current, and what is not — checked 2026-09-14
 
-**2026-12-29 (latest): `W26 QGIS maps and guideline comparison/OUTPUT/` is the live package (local folder); W25's is superseded. New in it: the QGIS project in two main groups (48 report maps, all layers) with 16 new views, and the client note comparing the Haya and Nama guidelines. No design change: the live model stays R4.**
+**2026-12-29 (latest): `W26 QGIS maps and guideline comparison/OUTPUT/` is the live package; copied to the project server on 2026-12-30, `06-WORKING/04-Hydraulic/temp/11 IBRI Concept Design Files`; W25's is superseded. New in it: the QGIS project in two main groups (48 report maps, all layers) with 16 new views, and the client note comparing the Haya and Nama guidelines. No design change: the live model stays R4.**
 
 **2026-12-29 (superseded by the line above): `W25 deliverable package/OUTPUT/` is the package for meetings (local folder). Fixed list and rules: `_SETUP/DELIVERABLE_PACKAGE.md`. The report in it is the first issue of 3 December 2026. No design change: the live model stays R4, next line.**
 
